@@ -9,6 +9,7 @@ from .embeddings import OnnxEmbedder
 from .onnx_models import Floats, OnnxModel
 
 BATCH = 32
+CACHED_PASSAGES = 2000
 
 
 class Reranker(Protocol):
@@ -27,11 +28,17 @@ class MaxSimReranker:
 
     def __init__(self, embedder: OnnxEmbedder) -> None:
         self._embedder = embedder
+        self._cache: dict[str, Floats] = {}
 
     def score(self, query: str, passages: list[str]) -> Floats:
-        query_tokens, *passage_tokens = self._embedder.token_vectors([query, *passages])
+        # Passage vectors don't depend on the query, so popular passages are encoded once.
+        if len(self._cache) > CACHED_PASSAGES:
+            self._cache.clear()
+        missing = [p for p in dict.fromkeys(passages) if p not in self._cache]
+        query_tokens, *new = self._embedder.token_vectors([query, *missing])
+        self._cache.update(zip(missing, new, strict=True))
         return np.array(
-            [(query_tokens @ tokens.T).max(axis=1).mean() for tokens in passage_tokens],
+            [(query_tokens @ self._cache[p].T).max(axis=1).mean() for p in passages],
             dtype=np.float32,
         )
 
