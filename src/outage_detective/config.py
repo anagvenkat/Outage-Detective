@@ -11,6 +11,7 @@ class Settings(BaseSettings):
 
     cache_dir: Path = Path(".cache")
     data_dir: Path = Path("data")
+    corpus: str = "postmortems"
     embedder: str = "minilm-l6"
     reranker: str = "none"
     # How many incidents the first stage hands to the re-ranker.
@@ -19,7 +20,7 @@ class Settings(BaseSettings):
 
     @property
     def index_path(self) -> Path:
-        return self.cache_dir / f"index-{self.embedder}.sqlite"
+        return self.cache_dir / f"{self.corpus}-{self.embedder}.sqlite"
 
 
 @lru_cache

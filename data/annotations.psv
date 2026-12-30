@@ -55,7 +55,7 @@
 3c389d32|bug||
 3ca9020c|config,human||A portion of git pushes to our platform fails with HTTP 401, although customers' credentials are valid. Retrying sometimes works.
 3d2adf6c|load,bug||Players can't log in or find matches at peak hours. Database writes queue for up to 40 seconds and service threads are all blocked.
-3e19eb5a|network,config||Sporadic slow responses and intermittent errors all day. Switches are flooding traffic to all ports, and links between racks run much hotter than expected.
+3e19eb5a|network,config||Pages are slow now and then all day, with a few errors. Switches are flooding traffic to all ports, and links between racks run much hotter than expected.
 3e3b9cb1|human,upgrade||Most of the application servers and caches terminated themselves within seconds, and the site is unreachable. After servers returned the databases were very slow.
 3e8b0d65|hardware,failover||API and dashboard return errors for every request. The primary database node is gone and the cluster manager refuses to promote either replica.
 3ea986e0|security||Installing a popular linting package runs a script that fetches code from a paste site and tries to read the npm credentials file.
@@ -87,7 +87,7 @@
 5a99836e|time||From midnight UTC no new virtual machine finishes starting. The agent inside the guest fails while creating a certificate, and hosts are being marked as faulty one after another.
 5b3c17cb|human,power|blackout-2003|
 5b73c1c1|time||All browser extensions were disabled for users worldwide over a few hours on a Friday night, and new ones can't be installed because their signature is considered invalid.
-5bce5ed8|time,bug||Many Linux servers jumped to 100 percent CPU at midnight UTC. Java and MySQL processes spin because their sleeps return immediately, and restarting the process doesn't help.
+5bce5ed8|time,bug||Many servers jumped to 100 percent CPU at midnight UTC. Java and MySQL processes spin because their sleeps return immediately, and restarting the process doesn't help.
 5cbc4e4d|time,bug||At 00:00 UTC on New Year's Day, some DNS queries to our edge began to fail. The resolver process panics on a negative number, only for names that point to other names.
 5d74f4e6|limit||About a fifth of outgoing email is stuck. One of the database shards shut itself down for safety and won't take writes, while the others are fine.
 5d85d316|power,hardware||A quarter of our servers rebooted together, and many don't see their own disks after boot. App processes refuse to start because the cache cluster is missing.
@@ -120,7 +120,7 @@
 80919009|upgrade,failover||Core services degrade as database read replicas crash one after another. The surviving replicas are overloaded and also go down when they return to rotation.
 82216044|hardware,bug||Object storage errors rise quickly in every data center. Servers spend nearly all their time exchanging state with one another and can't serve customers.
 848f9263|power,failover||
-852f277c|config,bug||All edge routers in every data center crashed at the same time and used up their memory. Customers see DNS errors and no route to host, and we can't log in to many routers.
+852f277c|config,bug||All edge routers in every data center crashed at the same time and used up their memory. Customers can't resolve or reach any site behind us, and we can't log in to many routers.
 86780dab|human|owasa|
 86beec9d|upgrade||
 874ed11e|upgrade||Services in the main Kubernetes cluster can't talk to each other reliably, and it gets worse as pods are replaced. DNS and node health look normal, and jobs aren't starting.
@@ -156,7 +156,7 @@ a0f08b74|config,network||Many block volumes in one zone are stuck and can't be r
 a130b649|dependency,human||
 a416646e|security||
 a46ebba4|failover,dependency||API errors spiked after the cache cluster changed its primary, and the API servers never reconnected until each was restarted. Then a wide-column database became overloaded.
-a50e7b06|load,upgrade||Many users can't load the app at all, while those already connected are fine. The cache hit rate has fallen sharply and one database keyspace is overloaded with scatter queries.
+a50e7b06|load,upgrade||Many users can't load the app at all, while those already connected are fine. The cache hit rate has fallen sharply and one database keyspace is swamped by scatter queries.
 a532970a|limit||Nobody can create new authorizations or deployments. Existing sessions still work, and the database rejects inserts in one table only.
 a54b2ace|human,network||All our properties vanished from the internet, and the names no longer resolve. Internal tools and remote access are down too, and staff can't get into the buildings.
 a551724f|load||Second factor logins are slow and time out for customers on one deployment. The request queue is full and doesn't drain even though the rate of new logins has fallen.
@@ -174,7 +174,7 @@ b3ecf309|bug,config||Ingest latency is climbing because the schema cache isn't b
 b4b5957d|human,config||The production database is empty late on a Saturday evening. No attacker is visible and the servers are healthy.
 b79bbd0b|human||Several hundred customers can't reach any of their sites and get no support either, because their contact data is missing. Everyone else is unaffected.
 bb1d9c14|bug,load||The home page takes down each web server with 100 percent CPU, while other pages would work. The load balancer health check uses the home page, so all servers are out of rotation.
-be03bbc3|security||Load balancers are flooded by thousands of requests per second from thousands of addresses, all for one odd URL. Bandwidth looks normal.
+be03bbc3|security||Load balancers are flooded by requests from a huge number of addresses, all for one odd URL. Bandwidth looks normal.
 be40b5ba|bug||The game cluster won't finish starting. A few nodes, different ones each time, hang in the state before ready, and going back to the previous build changes nothing.
 c1645aed|config,human||
 c1672351|security,config||
@@ -231,7 +231,7 @@ ef8b15b8|bug||The feature flag targeting page shows an error page when customers
 f1af2841|bug,human||VM-based builds fail to boot because the base image can't be found. Container builds are fine, and the image was there yesterday.
 f1d19832|dependency||
 f4458caf|config,bug|azure-storage-2014|
-f4d13c23|time,bug||Busy Linux machines froze hard at midnight UTC on New Year's Eve, and idle ones survived.
+f4d13c23|time,bug||Busy machines froze hard at midnight UTC on New Year's Eve, and idle ones survived.
 f4db61bf|power,bug||A storm passed over our region, and one of the buildings lost its instances and volumes. Load balancers and databases took hours longer to recover than the servers.
 f6bbc0ef|upgrade,load||
 f70ce67c|human||The primary database directory is almost empty after an evening of replication lag. The nightly dumps turn out to be missing as well.
