@@ -6,7 +6,7 @@ from outage_detective.index.bm25 import Bm25Index, tokenize
 
 
 def test_tokenizer_joins_word_forms_and_keeps_versions():
-    assert tokenize("Timeouts timing out") == ["timeout", "tim", "out"]
+    assert tokenize("Timeouts on writes, write timeout") == ["timeout", "writ", "writ", "timeout"]
     assert tokenize("The retries retried") == ["retry", "retri"]
     assert tokenize("kube-proxy 3.8.16 LimitNOFILE") == ["kube", "proxy", "3.8.16", "limitnofil"]
     assert tokenize("dropped connections, connection drops") == [
