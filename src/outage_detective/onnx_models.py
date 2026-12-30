@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import onnxruntime as ort
 from numpy.typing import NDArray
-from tokenizers import Tokenizer
+from tokenizers import CompiledTokenizer, Padding, Tokenizer, Truncation
 
 from .corpus.download import extract, fetch
 
@@ -49,15 +49,15 @@ class OnnxModel:
         self._max_tokens = max_tokens
 
     @cached_property
-    def _loaded(self) -> tuple[ort.InferenceSession, Tokenizer, set[str]]:
+    def _loaded(self) -> tuple[ort.InferenceSession, CompiledTokenizer, set[str]]:
         model_path, tokenizer_path = self._files.ensure(self._cache_dir)
         options = ort.SessionOptions()
         options.intra_op_num_threads = os.cpu_count() or 1
         session = ort.InferenceSession(str(model_path), options, ["CPUExecutionProvider"])
         tokenizer = Tokenizer.from_file(str(tokenizer_path))
-        tokenizer.enable_truncation(self._max_tokens)
-        tokenizer.enable_padding()
-        return session, tokenizer, {i.name for i in session.get_inputs()}
+        tokenizer.truncation = Truncation(self._max_tokens)
+        tokenizer.padding = Padding()
+        return session, tokenizer.compile(), {i.name for i in session.get_inputs()}
 
     def run(self, batch: list[str] | list[tuple[str, str]]) -> tuple[Floats, NDArray[np.int64]]:
         """Return (output, attention mask) for texts or for pairs of texts."""

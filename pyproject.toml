@@ -13,7 +13,7 @@ dependencies = [
   "pydantic>=2.9",
   "pydantic-settings>=2.6",
   "pyyaml>=6.0",
-  "tokenizers>=0.20",
+  "tokenizers>=1.0",
   "typer>=0.12",
   "uvicorn>=0.32",
 ]
@@ -51,7 +51,5 @@ packages = ["outage_detective"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["onnxruntime.*", "tokenizers.*"]
+module = ["onnxruntime.*"]
 ignore_missing_imports = true
-follow_imports = "skip"
-follow_imports_for_stubs = true
