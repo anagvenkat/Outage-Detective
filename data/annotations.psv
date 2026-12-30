@@ -1,0 +1,243 @@
+# id|causes (primary first)|event group|symptom-only query
+00b7f759|power,failover||Reads and writes to our key-value store fail across the region. Storage nodes keep dropping out of the cluster, the lock service is pegged and its handshakes time out, and nodes that come back can't rejoin.
+01494547|bug||After installing our desktop client's graphics pack, some customers say their Windows PCs won't start any more because a file in the root of the C drive is gone.
+018edf27|security||
+019eb098|load||Alert triggers and SLO checks are evaluating late or not at all, and customer queries are slow. Serverless workers that read cold storage are fully occupied.
+029b4a8e|bug||Our Go monolith keeps crashing and restarting every few minutes. The site comes back, serves for a bit, then all instances die at once again.
+04f5afd8|bug||Every package download returns an error, while the website and publishing work. Clients are retrying and we count thousands of failed requests per second.
+06ceee47|human||
+0787bc22|network,failover||File servers in paired clusters both think they are active and then both power off. Before that we saw a short burst of packet loss between racks, and a set of repositories is now unreachable.
+090ac94f|load,limit||Order management stopped responding around mid-morning. New orders can go in now, but earlier orders still show as open though the exchange filled them, and margin is blocked.
+097f2292|network,dependency||Orders are stuck in pending and validation states for some users only. Connectivity to the exchange drops and returns every few minutes, and exit legs of paired orders fail.
+0afb9162|upgrade,dependency||
+0b69e012|failover||Customers in one region can't reach their hosted search clusters. The coordination service has lost quorum and members keep joining and leaving.
+0b9c79f2|load,power||
+0d052dd0|bug,config||Load balancers worldwide suddenly answer 404 for sites that exist. Backends are healthy and see almost no requests, and many unrelated hosted products show the same error.
+0d5441d3|config,failover||After the primary database switched to its standby, the app recovered in two minutes, but all read replicas broke, and finance reports that a few payments that were confirmed are missing.
+0df4b886|hardware|arpanet|Every router in the network is busy and can't keep its links up. Memory buffers are full of routing updates that all come from one node, and rebooting a router helps only until it reconnects.
+0dfe934b|bug|webkit|Checkouts and updates of our source repository fail with a checksum mismatch on one file, and mirrors have stopped syncing.
+0fb2bbd9|bug,config||Signed-in users get errors in mail, calendar and documents at the same time, while signed-out pages work. Errors began within minutes everywhere and are clearing gradually.
+118fcca7|load,failover||Users log in and see strangers from other companies inside their workspace, and some teammates have vanished. Earlier today the database hung at full CPU.
+14024599|load,upgrade||Build workflows start late several days in a row. Database replicas become unresponsive with slow queries, and API servers run out of memory at peak hours.
+14b8603f|dependency||Text messages to subscribers of one mobile carrier are being filtered or never arrive. Other carriers are fine and our own sending pipeline looks healthy.
+160d35a4|limit||All operations on the object store are blocked. The metadata databases are up, but every query is waiting on a lock.
+1c6f32bc|config,network||
+1f3d306d|network,failover||Dashboard and API calls succeed only about three quarters of the time and are extremely slow. The key-value cluster can't settle on a leader and nodes disagree about who is reachable.
+20834b0c|bug||Our CDN began returning 503 for most sites worldwide within one minute. Nothing was released by us today, and origins are healthy.
+217ee689|load,bug||Log delivery and stream processing in one region have high latency and errors since the afternoon. A few hosts in one cell are far busier than others and keep being marked unhealthy.
+22e646c4|upgrade||Jobs are queued but never start. Consumers on one message queue drop off one by one with closed channels, the backlog grows, and virtual machines aren't being cleaned up.
+2349ef07|bug||A customer opened their small database and saw another customer's tables. Others report that their most recent writes are gone.
+23713fc8|config||Every service in the container cluster started failing name lookups at the same moment. Hosts outside the cluster resolve names normally.
+24049f4d|bug||Some users see titles of other people's conversations in their sidebar, and a few got a confirmation email that belongs to someone else.
+2487d400|config||All sites went dark at once. The load balancer is up and receives connections, but it can't complete a handshake with any web server behind it.
+24be1eec|config,limit||Edge proxies return 5xx across the whole network. It recovers and fails again every few minutes, and the proxy process panics while loading a file for bot scoring.
+2552ccf5|limit|basecamp-int|The app went read-only. Every insert into the events table fails while reads still work and disk, CPU and memory are normal.
+2590ea48|network||Error processing is hours behind and nobody can sign up or change billing. Cluster members see different sets of peers, and writes to the user store time out.
+27672984|config,security||
+27a23dcd|bug,load||Service discovery is unhealthy, its leader has high CPU and slow writes, and as a result secrets can't be read and containers can't be scheduled. Replacing the servers with bigger ones did not help.
+27ad61bb|failover||Background jobs are piling up, and webhooks and pull request updates arrive late. One message broker behaves as if it belongs to another cluster.
+27e719b1|security,dependency||
+2b542525|other||
+2dcd8790|load,bug||
+300cba9e|dependency|aws-ebs-2012|Some customers see intermittent errors in streaming. Instances in just one zone have disks that hang, and moving traffic away from that zone helps.
+30bde82e|limit,load||Charts stopped updating and alerting stopped too. All nodes of the time-series database died together after memory grew for days, and the message broker is writing everything to disk.
+31874408|hardware||High-end servers at several customers crash at random with memory errors. Replacing the software changes nothing and we can't reproduce it in the lab.
+31abfad1|human,upgrade||
+32b081c5|bug||About one in twenty requests returns a 530 error, and the rate has crept up all day. Only customers whose requests go through an upper cache tier are affected.
+32d4756d|dependency|aws-2025|Phone and SMS pages are delayed, single sign-on fails for some customers, and the meeting transcription bot can't join calls. Our own servers and database look fine.
+33d85b0f|config,bug||Heavy packet loss and latency for all regions on one coast. Links that remain are saturated, and the network's control plane jobs are not running in several locations.
+3435a88e|bug,power|blackout-2003|
+34721eea|config||Nineteen of our busiest data centers dropped off the internet at once, while the smaller ones still serve. We can't reach the routers there over the normal path.
+34b4a47b|load||Requests time out now and then with context canceled errors. Traces show handlers waiting up to 20 seconds just to get a database connection, on many unrelated endpoints.
+36450ae5|load,hardware||A large share of chat users got disconnected. Session servers ran out of memory within minutes and crashed, and as clients come back the servers fall over again.
+36858814|bug|aws-2025|New connections to the regional database endpoint fail because its name resolves to nothing. Existing connections work, and other services that rely on it can't launch instances.
+3aac3a45|bug,failover||The site turned read-only, and a few minutes later it went down completely even though standby database servers are online.
+3c389d32|bug||
+3ca9020c|config,human||A portion of git pushes to our platform fails with HTTP 401, although customers' credentials are valid. Retrying sometimes works.
+3d2adf6c|load,bug||Players can't log in or find matches at peak hours. Database writes queue for up to 40 seconds and service threads are all blocked.
+3e19eb5a|network,config||Sporadic slow responses and intermittent errors all day. Switches are flooding traffic to all ports, and links between racks run much hotter than expected.
+3e3b9cb1|human,upgrade||Most of the application servers and caches terminated themselves within seconds, and the site is unreachable. After servers returned the databases were very slow.
+3e8b0d65|hardware,failover||API and dashboard return errors for every request. The primary database node is gone and the cluster manager refuses to promote either replica.
+3ea986e0|security||Installing a popular linting package runs a script that fetches code from a paste site and tries to read the npm credentials file.
+3ec87435|load,config||The shop went down during a promotion. More instances were requested but none start, though the cluster has plenty of free CPU and memory.
+3f376b77|config,bug|azure-storage-2014|Blob storage front ends in many regions stopped taking traffic within a short time and sit in a tight loop. Virtual machines and websites that need storage are failing.
+402733d3|config,security|github-feb-2026|Hosted CI runners are unavailable in every region. Creating, reimaging and deleting virtual machines all fail, and cloud dev environments can't resume.
+402b4363|failover||The site was very slow after the database cluster changed its primary, then changed back. Next day some users saw other people's private projects and events in their dashboards.
+414194f9|security,dependency||
+41f95c9f|security||
+43164f6c|dependency,load|aws-2025|The web app can't scale out, feature flag updates arrive late or not at all, and event ingestion is dropping data. The cloud status page is red for our main region.
+44ce12a8|security||Users say the download page of our Linux distribution serves a zip with a Windows executable in place of the torrent files.
+46457692|bug||
+465ab32f|time,bug||Our public resolver began returning SERVFAIL for some valid names at 07:00 sharp, and the rate is rising. Other public resolvers answer the same names correctly.
+4836907a|limit,load||The database proxy stops accepting connections when active connections climb past roughly 65 thousand. Writes stall and the whole site slows down, several times this month.
+49335989|config||Most product pages are down or intermittent, but data intake works. Services can't find each other or read dynamic settings, and our load-shedding switches don't take effect either.
+49e932a9|bug,dependency||
+4a4e2060|bug||Phone switches across the country reset themselves, come back, and then their neighbours reset. About half of long-distance calls fail and the pattern keeps rippling through the network.
+4ad169d7|human||
+4be45ad5|limit||The primary Postgres refuses all writes, although disk space is fine. Reads work, and a very long vacuum is running on the largest tables.
+4da4ac8a|network,failover||The database primaries moved to the other coast, pages show stale data, and webhooks are paused. Each site holds writes that the other one does not have.
+4f96113f|bug||Function invocations in one region have elevated errors and latency from late morning. Execution environments are being allocated but sit unused.
+4fc691c5|network,config||Customers' cards are charged again and again, and account balances show zero. The in-memory store that holds balances is read-only and refuses updates.
+50a576ca|upgrade||All API requests timed out for about fifteen seconds and then recovered. Queries on two tables were queued behind each other while one long read was running.
+512bf5f1|human,hardware|owasa|
+513195e1|load,limit||List calls on the managed file storage API return 429 for all customers worldwide, including customers who hardly use it. Creating and mounting volumes works.
+54e5ebdd|load||Many chat clients dropped at once, and now some of them can't connect again. The database is saturated with connection requests.
+55f106c4|network,dependency||Notifications aren't being sent and the API returns 500s. Two of three data centers have very high latency to the third, and the datastore can't reach quorum.
+5a1083d6|bug,hardware||The storage array went offline after one of its controllers was swapped, and disks are failing one after another. The shared drives and many systems are gone, and some backups are missing.
+5a99836e|time||From midnight UTC no new virtual machine finishes starting. The agent inside the guest fails while creating a certificate, and hosts are being marked as faulty one after another.
+5b3c17cb|human,power|blackout-2003|
+5b73c1c1|time||All browser extensions were disabled for users worldwide over a few hours on a Friday night, and new ones can't be installed because their signature is considered invalid.
+5bce5ed8|time,bug||Many Linux servers jumped to 100 percent CPU at midnight UTC. Java and MySQL processes spin because their sleeps return immediately, and restarting the process doesn't help.
+5cbc4e4d|time,bug||At 00:00 UTC on New Year's Day, some DNS queries to our edge began to fail. The resolver process panics on a negative number, only for names that point to other names.
+5d74f4e6|limit||About a fifth of outgoing email is stuck. One of the database shards shut itself down for safety and won't take writes, while the others are fine.
+5d85d316|power,hardware||A quarter of our servers rebooted together, and many don't see their own disks after boot. App processes refuse to start because the cache cluster is missing.
+5f045844|limit||All activity uploads began to fail this afternoon. Files reach object storage, but inserting the matching row in one large table is rejected.
+61617271|bug,load||
+61a94672|human||
+62dd1eda|load||The build queue is frozen and only one build a minute leaves it. The main database is locked with slow queries that time out, right after a rush of incoming webhooks.
+6330a9a4|config||
+655ee350|upgrade,failover||Customer sites went down although only the git servers were supposed to be affected. Gateways have an empty list of applications and can't fetch a new one.
+65c669af|config,bug||Lookups for internal hosts time out, and later many names return NXDOMAIN. File servers are running out of memory with huge numbers of stuck processes.
+65ef2aac|bug,dependency||The browser hangs for users worldwide and no page loads. It happens at startup, one network thread uses a full CPU core, and turning off telemetry helps.
+6958b648|upgrade||
+6b02808c|config||The whole site is down for reads. Database hosts are running, but the routing layer marks all of them as unhealthy and the read-only endpoint is gone.
+6bc6cd0c|load,limit||Error rates climbed as the workday began. There is packet loss between our virtual networks, web servers are being replaced as unhealthy, and new servers never finish provisioning.
+6c7c05d1|power,bug||
+6d1c63bd|load|allegro-async|
+7102ef9a|bug||A spacecraft went silent during orbit insertion. Its trajectory had been drifting lower than the navigation team predicted for weeks.
+7562d257|bug||All ad servers crashed at the same second in every data center, some time after they had been running normally.
+759650ec|power||A small share of disks in one zone has I/O errors, and a few blocks written most recently can't be read at all.
+76a3bbe4|bug,network||Dedicated private links from customer offices into one region have intermittent packet loss, while VPN and internet paths are fine. Several devices in one network layer fail, and swapping them doesn't last.
+76f27cf3|bug,hardware|aws-ebs-2012|Block storage volumes in one zone hang more and more. Memory on the storage servers has been creeping up slowly, and no alarm fired.
+785c5618|load,config||Two hours after launch the community site is slow and drops out at intervals. The load balancer removes app nodes one after another, and the remaining ones get even slower.
+79613fc4|other||
+7ba9335c|load,bug||Ingest hosts run out of memory and restart in waves, with a graph that looks like shark fins. Adding hosts makes no difference, and cache lookups contend with each other.
+7c9f5931|dependency,upgrade||
+7d5ab17c|other|healthcare-gov|
+7e14860a|human||
+7f0cc221|config||Package installs fail with 403 Forbidden for everything. The object store is receiving requests that should have gone to the database.
+7fd85322|bug,upgrade||Satellite navigation receivers show positions that are off by up to hundreds of kilometres. All satellites of the constellation began sending wrong orbit data at the same minute.
+80919009|upgrade,failover||Core services degrade as database read replicas crash one after another. The surviving replicas are overloaded and also go down when they return to rotation.
+82216044|hardware,bug||Object storage errors rise quickly in every data center. Servers spend nearly all their time exchanging state with one another and can't serve customers.
+848f9263|power,failover||
+852f277c|config,bug||All edge routers in every data center crashed at the same time and used up their memory. Customers see DNS errors and no route to host, and we can't log in to many routers.
+86780dab|human|owasa|
+86beec9d|upgrade||
+874ed11e|upgrade||Services in the main Kubernetes cluster can't talk to each other reliably, and it gets worse as pods are replaced. DNS and node health look normal, and jobs aren't starting.
+877d5b8a|security,bug||
+89343366|limit|basecamp-int|
+8aab8820|config||
+8afe308d|upgrade||Queries that used to be instant now read everything from disk and the workflows service times out. CPU was normal before, and the same queries were fast an hour ago.
+8d520e9f|limit||Front-end servers of our streaming service can't build their map of the back-end cluster, so requests aren't routed. Metrics, sign-in and functions that rely on it fail too.
+8d9c6ffe|config||
+8f92b6a5|human|travis-2018|All tables in the production database are suddenly empty. Users who sign in are treated as new, and builds have stopped.
+909573e3|bug|webkit|
+912b30f3|hardware,dependency||One file server's volume stopped working, and all the customer websites and scheduled tasks stored on it hang.
+91f1928a|bug,security||A researcher found fragments of other sites' cookies and private messages in ordinary web pages served through our proxy, and search engines have cached some of it.
+91fb1613|config,bug|google-quota-2012|Desktop browsers of signed-in users crash over and over. Users who are not signed in are fine, and the crashes started everywhere within minutes.
+922e216e|limit||Our bookmarking app can't save anything because the managed MySQL rejects every insert, though the console shows plenty of free storage.
+9332c0d7|human||Every machine in the data center rebooted at the same time. Network boot servers are swamped and many instances are still waiting to come up.
+938b8012|human,bug|knight|Minutes after the market opened our order router is sending millions of orders that nobody asked for. Only one server of eight behaves this way.
+95f252f8|load||Load balancers are out of connections and the site is slow or down. The number of concurrent sessions rose by tens of thousands, though page views are normal.
+965912ea|security||A customer noticed odd activity with a GitHub token that only our CI service holds. Our logs show an employee session active from an unfamiliar address.
+96e1c327|config,human||One customer's whole private cloud disappeared, including its copies in both zones. No one asked for it to be deleted, and other customers are fine.
+98374d95|human,config||Search shows a "this site may harm your computer" warning on every single result, including our own pages.
+99d5650b|power||Instances and volumes in one zone went offline during a storm. Most came back within a few hours, and a few volumes can't be recovered.
+9abb2c8e|load||Tables return errors at a high rate after a short network blip. Storage servers have taken themselves out of service because the metadata service is timing out, and their retries keep it that way.
+9dbf5bb5|bug||
+9de8424e|config||
+9deb5a9a|bug||API requests to nearly all our cloud products return 503 worldwide. The binary that checks quota and policy is in a crash loop in every region, and in the largest region the restart itself overloads a database.
+9e37c7fa|bug,config||
+9f912643|limit,human||
+a089d03f|upgrade,failover||
+a0e252d3|config,load||CPU on every HTTP-serving machine worldwide shot to nearly 100 percent, and visitors get 502 pages. We can't open our own dashboards or ticket system either.
+a0ea0064|human||All engineers lost access to our GitHub organization at once. The repositories still exist and GitHub itself is up.
+a0f08b74|config,network||Many block volumes in one zone are stuck and can't be read or written. Storage nodes all search for space to make new copies, and volume creation calls are timing out region-wide.
+a130b649|dependency,human||
+a416646e|security||
+a46ebba4|failover,dependency||API errors spiked after the cache cluster changed its primary, and the API servers never reconnected until each was restarted. Then a wide-column database became overloaded.
+a50e7b06|load,upgrade||Many users can't load the app at all, while those already connected are fine. The cache hit rate has fallen sharply and one database keyspace is overloaded with scatter queries.
+a532970a|limit||Nobody can create new authorizations or deployments. Existing sessions still work, and the database rejects inserts in one table only.
+a54b2ace|human,network||All our properties vanished from the internet, and the names no longer resolve. Internal tools and remote access are down too, and staff can't get into the buildings.
+a551724f|load||Second factor logins are slow and time out for customers on one deployment. The request queue is full and doesn't drain even though the rate of new logins has fallen.
+a85a5f3e|config,load||Newly created virtual machines and load balancers can't be reached on their public addresses, while older ones work normally.
+a9c1fb57|security||The site became unreachable for several minutes with more than a terabit per second of inbound UDP packets.
+aa0709c9|config,load||
+ab8222cd|dependency||
+ac43196d|hardware||Temperatures in one data center hall are above the safe limit and we are shutting machines down. Storage and VMs in that zone are failing.
+adc3b69d|load,network||The devices between our internal network and the main network are congested. Consoles and APIs have errors, internal DNS and monitoring are impaired, and running customer workloads mostly continue.
+aeca111b|config,human||Mac builds are requeued again and again and VM creation fails. Old build VMs aren't being removed, and the cleanup service gets login errors from the hypervisor API.
+b1b44424|load||At peak hours the database proxy uses all of its connections and git, webhooks and pull requests all fail together. It has happened several times in two weeks.
+b20ad40a|load||
+b29ba3ed|limit,load||One database shard holds more data than fits in RAM and has slowed to a crawl. Moving documents to a new shard didn't free any memory.
+b3ecf309|bug,config||Ingest latency is climbing because the schema cache isn't being refreshed. Turning the writer back on has no effect, and soon all user-facing parts are down.
+b4b5957d|human,config||The production database is empty late on a Saturday evening. No attacker is visible and the servers are healthy.
+b79bbd0b|human||Several hundred customers can't reach any of their sites and get no support either, because their contact data is missing. Everyone else is unaffected.
+bb1d9c14|bug,load||The home page takes down each web server with 100 percent CPU, while other pages would work. The load balancer health check uses the home page, so all servers are out of rotation.
+be03bbc3|security||Load balancers are flooded by thousands of requests per second from thousands of addresses, all for one odd URL. Bandwidth looks normal.
+be40b5ba|bug||The game cluster won't finish starting. A few nodes, different ones each time, hang in the state before ready, and going back to the previous build changes nothing.
+c1645aed|config,human||
+c1672351|security,config||
+c1ebc88f|config,network||
+c26d0f00|bug||A processor returns slightly wrong results for certain divisions, always the same ones, and other models give the right answer.
+c3fab524|config,human||The web UI shows CORS errors and incoming webhooks dropped sharply. Backend services are healthy and receive much less traffic than usual, and no deploy went out today.
+c50f19f8|security||Funds have left our exchange's hot wallet for the third time in a month, though we rebuilt the servers after the last time.
+c67e3d46|load,limit||
+c6f9fe9d|config,load||Attachments and photos fail to load for a fifth of requests. The part of blob storage that looks up where data lives is overloaded, and it is spreading from region to region.
+c73b27f9|hardware,network||
+c8c96619|hardware|arpanet|
+c990285e|load,config||Everything went down early in the US workday. The database is at its limit, and new servers can't boot because their startup script needs to call our own site.
+ca5bc718|bug||A quarter of requests through the HTTP load balancer return 502 for twenty minutes. Front ends restart after failing health checks and spend their time in garbage collection.
+ca82c550|bug||The aircraft's load sheet shows a take-off weight more than a tonne below what the crew expected, and the number of children on board looks too high.
+cc1e5d23|upgrade||Tens of thousands of hosts in all regions and with several cloud providers lost network connectivity at 06:00 UTC. Rebooting a host brings it back.
+cc87682c|load,bug||
+cd8e3b5f|security||All our developers were removed from the code hosting organization, and unknown commits that try to delete files showed up in several repositories.
+cdaefaac|config|google-quota-2012|
+cee00e02|human||Load balancer API calls return errors about missing data, and as existing balancers are scaled or changed they begin to misbehave. Those nobody touched work.
+cf16d8bc|bug||Users in one country say they can't type one letter of their alphabet in our web editor. It works in every other website.
+d17fe136|load||Playback and login fail in Europe. Desktop clients call one small backend over and over without pausing, and the access points are blocked on disk writes.
+d3aadf01|dependency|aws-ebs-2012|
+d44e5d9b|bug|kickstarter|Replication stopped on all database replicas with a duplicate entry error, and the data on the replicas doesn't match the primary.
+d5b64671|upgrade||All jobs sit in "not running". The distributor reads the queue table, fails to validate some rows, and stops. Going back to the earlier build did not help.
+d5e1bfaf|power,human||
+d6db1e76|load||Merchants can't sign in and card payments fail. The authentication service hammers its Redis with retries of the same operation and doesn't recover.
+d6fb9bc9|power,failover||The control plane and analytics are down because one facility went dark. Services that should have been running in the other two facilities turned out to need it.
+d9ae38c1|config,bug||All virtual machines in all regions lost inbound internet connectivity, while traffic inside the cloud works. It began in one region an hour earlier.
+da6d262f|human|travis-2018|
+db126e26|bug||A window in the game client now and then stops updating. The background task behind it never wakes from its sleep and isn't in any scheduler queue.
+dc2df2ab|bug||Starting a Linux game client deleted everything in the user's home directory, and on an attached backup drive as well.
+dc34b433|load||The Linux build queue keeps growing though we have idle builders. The database is slower than usual on a busy Wednesday afternoon.
+dca56c0e|security||Our customers got an email in our name saying that we are shutting down. A database table was locked for a while by a copy job that no one on the team started.
+dfca998b|bug||A rocket veered off course 37 seconds after lift-off. Both inertial reference units had stopped and sent diagnostic data that was read as flight data.
+dfdcb1b4|load|allegro-async|
+e0a66df6|bug,upgrade||
+e16b28f3|config||Traffic from many locations suddenly converges on one city's router, which is overwhelmed. Half of our network's traffic is gone, but locations off the backbone are fine.
+e21166ff|bug||A lander on another planet keeps resetting its computer. Each time a high-priority bus task finds that the data distribution task didn't finish before its deadline.
+e242d62d|limit||API calls and git operations that use short-lived scoped tokens fail, while personal tokens work. The failures affect CI jobs most.
+e3f52656|hardware||
+e44dd5d3|hardware,bug||Servers in one zone are shutting down because the room is too hot. The cooling units don't respond to the control system, even in manual mode.
+e696c413|load,config|github-feb-2026|
+e78185fe|security||
+e7d7aa93|dependency,bug||
+e81a4a73|bug||Machine-to-machine tokens stopped being accepted, a few accounts at a time. The token records still exist, but their secret value is blank.
+e83c06be|bug,upgrade||
+e9248be4|config||Virtual machines in one region can't resolve any name for over an hour. Traffic by IP address works, and the number of resolver hosts in service is very low.
+eb95646f|network,load||Our app sees sporadic timeouts when it opens connections to Postgres and memcached, with hundreds of new connections per second. The servers themselves are idle.
+ecd98ce8|human||
+edaa981d|bug|kickstarter|
+edc911ec|security,human||
+ef3cc3e0|human,bug|knight|
+ef8b15b8|bug||The feature flag targeting page shows an error page when customers pick an attribute, but only in some environments.
+f1af2841|bug,human||VM-based builds fail to boot because the base image can't be found. Container builds are fine, and the image was there yesterday.
+f1d19832|dependency||
+f4458caf|config,bug|azure-storage-2014|
+f4d13c23|time,bug||Busy Linux machines froze hard at midnight UTC on New Year's Eve, and idle ones survived.
+f4db61bf|power,bug||A storm passed over our region, and one of the buildings lost its instances and volumes. Load balancers and databases took hours longer to recover than the servers.
+f6bbc0ef|upgrade,load||
+f70ce67c|human||The primary database directory is almost empty after an evening of replication lag. The nightly dumps turn out to be missing as well.
+f824c623|bug||The same announcement email goes out to registrants over and over, and some have received more than twenty copies.
+f89b8bcd|load|healthcare-gov|On launch day almost nobody can finish registration. The site is slow or shows a "system is down" page, and the identity check step is far beyond the load it was tested with.
+f98d88c2|load||Video pages and the home page are down on a Saturday morning. The metadata database is throttling, and app servers that don't cache its answers time out.
+f9f4ba4c|upgrade,bug||
+fccb0ca5|config,bug||Windows machines around the world show a blue screen and reboot in a loop. Mac and Linux hosts are fine, and machines that were switched off early this morning are also fine.
+fde04641|human||Object storage in our largest region returns errors for all calls. The index and placement subsystems are restarting and take hours, and the status page can't be updated.
