@@ -72,8 +72,12 @@ def create_app(searcher: Searcher | None = None, client: Any | None = None) -> F
         return found
 
     @app.get("/health")
-    def health(request: Request) -> dict[str, bool]:
-        return {"ok": True, "explanations": request.app.state.client is not None}
+    def health(request: Request) -> dict[str, bool | int]:
+        return {
+            "ok": True,
+            "incidents": request.app.state.searcher.size,
+            "explanations": request.app.state.client is not None,
+        }
 
     @app.post("/api/search")
     async def search(request: Request, body: SearchRequest) -> SearchResponse:

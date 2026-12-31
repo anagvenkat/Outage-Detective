@@ -36,7 +36,7 @@ def test_bad_input_is_rejected(client, symptoms):
 
 
 def test_explanations_need_a_key(client):
-    assert client.get("/health").json() == {"ok": True, "explanations": False}
+    assert client.get("/health").json() == {"ok": True, "incidents": 4, "explanations": False}
     response = client.post("/api/explain", json={"symptoms": "the disk is full"})
     assert response.status_code == 503
 
