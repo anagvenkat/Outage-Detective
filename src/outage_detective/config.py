@@ -13,8 +13,9 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     corpus: str = "postmortems"
     embedder: str = "minilm-l6"
-    reranker: str = "maxsim"
-    # How many incidents the first stage hands to the re-ranker.
+    # none, maxsim or cross-encoder. Neither re-ranker beat plain hybrid search on held-out queries.
+    reranker: str = "none"
+    # How many incidents the first stage hands to the re-ranker, if there is one.
     candidates: int = 30
     llm_model: str = "claude-opus-5-6"
 
