@@ -16,6 +16,14 @@ _STOPWORDS = frozenset((
     "or", "our", "so", "than", "that", "the", "their", "them", "then", "there", "these", "they",
     "this", "to", "was", "we", "were", "which", "while", "who", "will", "with", "you", "your",
 ))
+# Search keeps these, but marking them in a report would only be noise.
+_FILLER = frozenset((
+    "about", "after", "again", "all", "also", "any", "before", "didn", "doesn", "don", "either",
+    "even", "every", "few", "get", "gets", "getting", "got", "help", "here", "how", "if", "isn",
+    "just", "large", "like", "look", "looks", "many", "more", "most", "much", "now", "once",
+    "only", "other", "out", "over", "own", "same", "share", "since", "some", "still", "too", "up",
+    "very", "what", "when", "where", "within", "work", "works",
+))
 # fmt: on
 
 
@@ -38,6 +46,16 @@ def _stem(token: str) -> str:
 
 def tokenize(text: str) -> list[str]:
     return [_stem(t) for t in _TOKEN.findall(text.lower()) if t not in _STOPWORDS]
+
+
+def shared_words(query: str, text: str) -> list[str]:
+    """Words of the text, as written there but in lower case, that the query has in some form."""
+    wanted = {
+        _stem(t)
+        for t in _TOKEN.findall(query.lower())
+        if len(t) > 1 and t not in _STOPWORDS and t not in _FILLER
+    }
+    return sorted({t for t in _TOKEN.findall(text.lower()) if _stem(t) in wanted})
 
 
 class Bm25Index:

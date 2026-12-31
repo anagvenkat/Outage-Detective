@@ -15,6 +15,7 @@ from .answer import Event, explain
 from .config import get_settings
 from .diagnose import Hypothesis, diagnose
 from .factory import build_index, open_searcher
+from .index.bm25 import shared_words
 from .models import Hit
 from .retrieval import Mode, Searcher, SearchResult
 
@@ -33,6 +34,8 @@ class SearchRequest(BaseModel):
 class SearchResponse(BaseModel):
     hypotheses: list[Hypothesis]
     hits: list[Hit]
+    # per hit, the words its passage shares with the symptoms
+    shared_words: list[list[str]]
     timings_ms: dict[str, float]
 
 
@@ -83,7 +86,10 @@ def create_app(searcher: Searcher | None = None, client: Any | None = None) -> F
     async def search(request: Request, body: SearchRequest) -> SearchResponse:
         found = await find(request, body)
         return SearchResponse(
-            hypotheses=diagnose(found.hits), hits=found.hits, timings_ms=found.timings_ms
+            hypotheses=diagnose(found.hits),
+            hits=found.hits,
+            shared_words=[shared_words(body.symptoms, hit.passage) for hit in found.hits],
+            timings_ms=found.timings_ms,
         )
 
     @app.post("/api/explain")
