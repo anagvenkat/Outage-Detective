@@ -1,5 +1,3 @@
-"""Second-stage scoring: read the query and each candidate passage more closely."""
-
 from pathlib import Path
 from typing import Protocol
 
@@ -15,20 +13,15 @@ CACHED_PAIRS = 50_000
 
 class Reranker(Protocol):
     name: str
-    # How many passages of each candidate to read. More is better and slower.
     passages_per_candidate: int
 
     def score(self, query: str, passages: list[str]) -> Floats: ...
 
 
 class MaxSimReranker:
-    """Late interaction: match every query token to its closest passage token, then average.
-
-    It reuses the embedding model, so it needs no extra download.
-    """
+    """ColBERT-style scoring, but with the token vectors of the normal embedding model."""
 
     name = "maxsim"
-    # Cheap, because passage vectors are cached.
     passages_per_candidate = 10
 
     def __init__(self, embedder: OnnxEmbedder) -> None:
@@ -36,7 +29,6 @@ class MaxSimReranker:
         self._cache: dict[str, Floats] = {}
 
     def score(self, query: str, passages: list[str]) -> Floats:
-        # Passage vectors don't depend on the query, so popular passages are encoded once.
         if len(self._cache) > CACHED_PASSAGES:
             self._cache.clear()
         missing = [p for p in dict.fromkeys(passages) if p not in self._cache]
@@ -49,9 +41,7 @@ class MaxSimReranker:
 
 
 class CrossEncoderReranker:
-    """A model that reads query and passage together and outputs one relevance score."""
-
-    # Reading all passages took three times as long and gained almost nothing on the dev queries.
+    # reading all of them took 3x as long for almost no gain on dev
     passages_per_candidate = 1
 
     def __init__(self, name: str, model: OnnxModel) -> None:
@@ -60,7 +50,7 @@ class CrossEncoderReranker:
         self._cache: dict[tuple[str, str], float] = {}
 
     def score(self, query: str, passages: list[str]) -> Floats:
-        # The page searches once and may then ask for an explanation of the same query.
+        # /api/explain repeats the search the page just did, hence the cache
         if len(self._cache) > CACHED_PAIRS:
             self._cache.clear()
         missing = [p for p in dict.fromkeys(passages) if (query, p) not in self._cache]

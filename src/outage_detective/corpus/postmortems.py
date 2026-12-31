@@ -1,9 +1,3 @@
-"""Public postmortem summaries from github.com/icco/postmortems, pinned to one commit.
-
-The summaries are downloaded and not copied into this repository, because their licence (GPL-3.0)
-differs from this project's.
-"""
-
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -16,10 +10,11 @@ from ..models import Document
 from ..taxonomy import CAUSES
 from .download import extract, fetch
 
+# downloaded instead of vendored because the data is GPL-3.0
 COMMIT = "b784a45d3e5df12fd868fecc6f55c19dcf143776"
 URL = f"https://codeload.github.com/icco/postmortems/tar.gz/{COMMIT}"
 
-# Not outages with a stated cause, so they only add noise.
+# no stated cause
 EXCLUDED_LABEL = "other"
 
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
@@ -53,7 +48,6 @@ def read_annotations(path: Path) -> dict[str, Annotation]:
 
 
 def parse(raw: str) -> tuple[dict[str, object], str]:
-    """Split a file into its YAML front matter and its body."""
     _, front_matter, body = raw.split("---", 2)
     return yaml.safe_load(front_matter) or {}, _LINK.sub(r"\1", body).strip()
 
@@ -69,7 +63,7 @@ def _documents(folder: Path, annotations: dict[str, Annotation]) -> Iterator[Doc
         yield Document(
             id=annotation.id,
             title=str(meta.get("title") or f"{company} incident").strip(),
-            # Many summaries repeat the body, so add one only when it says something new.
+            # many summaries just repeat the body
             text=body if not summary or summary[:60] in body else f"{summary}\n\n{body}",
             url=str(meta.get("url") or ""),
             group=annotation.group,

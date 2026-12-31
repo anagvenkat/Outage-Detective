@@ -1,5 +1,3 @@
-"""Okapi BM25 over an inverted index held in NumPy arrays."""
-
 import re
 from collections import Counter, defaultdict
 
@@ -22,7 +20,7 @@ _STOPWORDS = frozenset((
 
 
 def _stem(token: str) -> str:
-    """Strip plural and simple verb endings, so that "timeouts" finds "timeout"."""
+    """Crude, but enough for "timeouts" to match "timeout"."""
     if len(token) <= 3 or not token.isalpha():
         return token
     if token.endswith("ies") and len(token) > 4:
@@ -53,7 +51,6 @@ class Bm25Index:
             for token, count in counts.items():
                 postings[token].append((row, count))
         norm = k1 * (1 - b + b * lengths / max(float(lengths.mean()) if self._size else 0.0, 1.0))
-        # The weight of a term in a passage doesn't depend on the query, so compute it once.
         self._weights: dict[str, tuple[np.ndarray, Floats]] = {}
         for token, entries in postings.items():
             rows = np.array([r for r, _ in entries], dtype=np.int64)
@@ -63,7 +60,6 @@ class Bm25Index:
             self._weights[token] = rows, weights.astype(np.float32)
 
     def scores(self, query: str) -> Floats:
-        """Score every passage. Zero means that no query term occurs in it."""
         scores = np.zeros(self._size, dtype=np.float32)
         for token, count in Counter(tokenize(query)).items():
             if token in self._weights:

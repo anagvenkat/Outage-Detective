@@ -1,5 +1,3 @@
-"""Ranking metrics for binary relevance, and a paired significance test."""
-
 import math
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
@@ -37,11 +35,7 @@ class Interval:
 
 
 def bootstrap(values: Sequence[float], samples: int = 10_000, seed: int = 0) -> Interval:
-    """Mean with a 95% percentile interval over queries.
-
-    Give it per-query differences between two systems to compare them on the same queries. An
-    interval that contains zero means that the test set can't tell the two apart.
-    """
+    """Mean and 95% percentile interval. Pass per-query differences for a paired comparison."""
     data = np.asarray(values, dtype=np.float64)
     rng = np.random.default_rng(seed)
     means = data[rng.integers(0, len(data), (samples, len(data)))].mean(axis=1)

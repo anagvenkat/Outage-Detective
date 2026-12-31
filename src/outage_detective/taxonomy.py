@@ -1,7 +1,4 @@
-"""Root-cause classes and the first checks each one suggests.
-
-The classes describe what set an outage off, not where it hurt. One incident can have several.
-"""
+# The classes are about what set an outage off, not where it hurt.
 
 from dataclasses import dataclass
 

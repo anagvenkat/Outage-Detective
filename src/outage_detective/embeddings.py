@@ -1,5 +1,3 @@
-"""Text embedding models behind one small interface."""
-
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -37,7 +35,6 @@ class OnnxEmbedder:
         self._query_prefix = query_prefix
 
     def token_vectors(self, texts: list[str]) -> list[Floats]:
-        """One unit vector per token, for late-interaction scoring."""
         vectors: list[Floats] = []
         for start in range(0, len(texts), BATCH):
             output, mask = self._model.run(texts[start : start + BATCH])
@@ -45,7 +42,7 @@ class OnnxEmbedder:
         return vectors
 
     def embed_passages(self, texts: list[str]) -> Floats:
-        # Batches of similar length waste less padding. The order is restored at the end.
+        # sort by length so batches need less padding
         order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
         pooled: list[Floats] = []
         for start in range(0, len(order), BATCH):

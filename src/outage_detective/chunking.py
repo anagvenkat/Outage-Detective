@@ -1,5 +1,3 @@
-"""Pack whole sentences into passages that fit the embedding model."""
-
 import re
 
 from .models import Chunk, Document
@@ -22,7 +20,6 @@ def _limit(sentence: str, max_words: int) -> list[str]:
 def chunk(
     document: Document, max_words: int = MAX_WORDS, overlap: int = OVERLAP_SENTENCES
 ) -> list[Chunk]:
-    """Split a document. Neighbouring passages share `overlap` sentences where they fit."""
     sentences = [p for s in split_sentences(document.text) for p in _limit(s, max_words)]
     passages: list[list[str]] = []
     current: list[str] = []

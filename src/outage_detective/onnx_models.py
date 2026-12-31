@@ -1,5 +1,3 @@
-"""Download and run the ONNX models. No PyTorch, so the install stays small."""
-
 import os
 from dataclasses import dataclass
 from functools import cached_property
@@ -17,15 +15,13 @@ Floats = NDArray[np.float32]
 
 @dataclass(frozen=True)
 class ModelFiles:
-    """Where to get a model. Either one archive or two single files."""
-
     name: str
-    archive: tuple[str, str] | None = None  # url, sha256
+    # (url, sha256). Either the archive, or model and tokenizer.
+    archive: tuple[str, str] | None = None
     model: tuple[str, str] | None = None
     tokenizer: tuple[str, str] | None = None
 
     def ensure(self, cache_dir: Path) -> tuple[Path, Path]:
-        """Return the paths of the model and the tokenizer, downloading them if needed."""
         folder = cache_dir / "models" / self.name
         if self.archive:
             url, sha256 = self.archive
@@ -50,8 +46,6 @@ def hugging_face(repo: str, commit: str, model_sha256: str, tokenizer_sha256: st
 
 
 class OnnxModel:
-    """A transformer that maps tokenized text to its first output tensor."""
-
     def __init__(self, files: ModelFiles, cache_dir: Path, max_tokens: int) -> None:
         self._files = files
         self._cache_dir = cache_dir
@@ -69,7 +63,7 @@ class OnnxModel:
         return session, tokenizer.compile(), {i.name for i in session.get_inputs()}
 
     def run(self, batch: list[str] | list[tuple[str, str]]) -> tuple[Floats, NDArray[np.int64]]:
-        """Return (output, attention mask) for texts or for pairs of texts."""
+        """Returns the first output and the attention mask."""
         session, tokenizer, names = self._loaded
         encoded = tokenizer.encode_batch(batch)
         inputs = {

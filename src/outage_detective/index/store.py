@@ -1,9 +1,3 @@
-"""SQLite file that holds documents, passages and vectors.
-
-Vectors are keyed by a hash of the embedded text, so rebuilding the index after a corpus change
-embeds only the passages that are new.
-"""
-
 import hashlib
 import json
 import sqlite3
@@ -35,8 +29,6 @@ class IndexNotBuilt(RuntimeError):
 
 @dataclass(frozen=True)
 class Corpus:
-    """Everything the search stage needs, loaded in memory."""
-
     documents: list[Document]
     chunks: list[Chunk]
     vectors: Floats
@@ -50,7 +42,6 @@ class BuildReport:
 
 
 def passage_text(document: Document, passage: Chunk) -> str:
-    """What gets embedded and matched. The title gives a passage its context."""
     return f"{document.title}. {passage.text}"
 
 
@@ -61,7 +52,7 @@ def _open(path: Path) -> Iterator[sqlite3.Connection]:
 
 
 def build(path: Path, documents: list[Document], embedder: Embedder) -> BuildReport:
-    """Write the index in one transaction, so a crash leaves the previous one intact."""
+    """Rebuild the index in one transaction. Only embeds passages whose text hash is new."""
     by_id = {d.id: d for d in documents}
     if len(by_id) != len(documents):
         raise ValueError("Document ids must be unique")

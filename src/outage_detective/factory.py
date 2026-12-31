@@ -1,5 +1,3 @@
-"""Wire the parts together from settings."""
-
 from .config import Settings
 from .corpus import SOURCES
 from .embeddings import load_embedder

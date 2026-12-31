@@ -1,5 +1,3 @@
-"""Domain types shared by every stage of the pipeline."""
-
 from pydantic import BaseModel, ConfigDict
 
 
@@ -8,15 +6,13 @@ class Frozen(BaseModel):
 
 
 class Document(Frozen):
-    """Anything retrievable. The search code knows nothing about outages."""
-
     id: str
     title: str
     text: str
     url: str = ""
-    # Documents that describe the same event share a group, so that an evaluation can hide them all.
+    # reports of the same event share a group
     group: str = ""
-    # Class labels, most important first. Empty when the corpus has none.
+    # primary cause first
     labels: tuple[str, ...] = ()
     source: str = ""
     date: str = ""
@@ -30,8 +26,6 @@ class Chunk(Frozen):
 
 
 class Hit(Frozen):
-    """One retrieved document with its best passage and the scores that put it there."""
-
     document: Document
     passage: str
     score: float

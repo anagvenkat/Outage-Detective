@@ -1,5 +1,3 @@
-"""Let Claude explain what the similar incidents suggest, with citations into their text."""
-
 from collections.abc import AsyncIterator
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -30,11 +28,9 @@ Markdown."""
 
 
 class Event(BaseModel):
-    """One step of a streamed explanation."""
-
     type: Literal["text", "citation", "done", "error"]
     text: str = ""
-    # For a citation: the position of the incident in the hits, counted from 0, and the quote.
+    # index into the hits, citations only
     source: int | None = None
 
 
@@ -80,7 +76,7 @@ async def explain(
             messages=messages,
             thinking={"type": "adaptive"},
             output_config={"effort": "low"},
-            # Security incidents can trip a safety classifier. Another model then answers.
+            # security incidents sometimes get refused, retry those on another model
             fallbacks="default",
             betas=["server-side-fallback-2026-07-01"],
         ) as stream:

@@ -1,5 +1,3 @@
-"""Settings, read from the environment with the prefix OUTAGE_."""
-
 from functools import lru_cache
 from pathlib import Path
 
@@ -13,9 +11,9 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     corpus: str = "postmortems"
     embedder: str = "minilm-l6"
-    # none, maxsim or cross-encoder. Neither re-ranker beat plain hybrid search on held-out queries.
+    # off because neither re-ranker beat hybrid search, see results/test.md
     reranker: str = "none"
-    # How many incidents the first stage hands to the re-ranker, if there is one.
+    # documents passed to the re-ranker
     candidates: int = 30
     llm_model: str = "claude-opus-5-6"
 

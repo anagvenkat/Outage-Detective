@@ -1,5 +1,3 @@
-"""Command line: outage index | search | eval | gate | check-data | serve."""
-
 from pathlib import Path
 from typing import Annotated
 
@@ -17,11 +15,10 @@ from .retrieval import Mode
 
 
 def _settings(**overrides: str) -> Settings:
-    """Settings from the environment, with the options that were given on the command line."""
     return get_settings().model_copy(update={k: v for k, v in overrides.items() if v})
 
 
-app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
+app = typer.Typer(no_args_is_help=True, add_completion=False)
 
 
 @app.command()
@@ -59,7 +56,7 @@ def search(symptoms: str, limit: int = 5, mode: Mode = "hybrid", reranker: str =
 
 @app.command("check-data")
 def check_data() -> None:
-    """Fail if a symptom query gives its cause, its source or its company away."""
+    """Check that no test query gives its own answer away."""
     settings = get_settings()
     documents = {d.id: d for d in SOURCES["postmortems"](settings)}
     queries = load_queries(read_annotations(settings.data_dir / "annotations.psv"))
@@ -132,13 +129,13 @@ def evaluate(
         output.write_text(report + "\n", encoding="utf-8")
 
 
-# Below the scores measured on the development queries, with room for small numeric differences.
+# a bit under the current dev scores (0.902 and 0.271)
 FLOORS = {"mrr@10": 0.87, "ndcg@10": 0.25}
 
 
 @app.command()
 def gate() -> None:
-    """Fail if first-stage search got worse. Fast enough to run on every push."""
+    """Fail if hybrid search got worse on the dev queries."""
     settings = _settings(corpus="postmortems", embedder="minilm-l6", reranker="none")
     build_index(settings)
     searcher, corpus = open_searcher(settings)

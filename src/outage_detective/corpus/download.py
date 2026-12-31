@@ -1,5 +1,3 @@
-"""Fetch pinned files once and keep them in the cache directory."""
-
 import hashlib
 import tarfile
 from pathlib import Path
@@ -12,7 +10,6 @@ class ChecksumError(RuntimeError):
 
 
 def fetch(url: str, target: Path, sha256: str | None = None) -> Path:
-    """Download url to target unless it is already there. Verifies the checksum when given."""
     if target.exists():
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -32,7 +29,6 @@ def fetch(url: str, target: Path, sha256: str | None = None) -> Path:
 
 
 def extract(archive: Path, target: Path) -> Path:
-    """Unpack a tar archive once. The data filter rejects paths outside target."""
     if not target.exists():
         partial = target.with_name(target.name + ".part")
         with tarfile.open(archive) as tar:

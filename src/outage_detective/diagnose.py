@@ -1,9 +1,3 @@
-"""Turn similar incidents into ranked root causes.
-
-Each retrieved incident votes for its causes, and the vote gets smaller down the ranking. Dividing
-by how common a cause is was tried on the development queries and didn't help, so votes are plain.
-"""
-
 from collections import Counter
 
 from pydantic import BaseModel, ConfigDict
@@ -30,7 +24,10 @@ def _votes(labels: tuple[str, ...]) -> dict[str, float]:
 
 
 def diagnose(hits: list[Hit], voters: int = VOTERS) -> list[Hypothesis]:
-    """Rank causes by the weighted vote of the top hits. The shares add up to 1."""
+    """Each hit votes for its causes with weight 1/sqrt(rank).
+
+    I tried dividing by how common a cause is. No gain on dev, so it's not here.
+    """
     totals: Counter[str] = Counter()
     evidence: dict[str, list[str]] = {}
     for rank, hit in enumerate(hits[:voters], start=1):

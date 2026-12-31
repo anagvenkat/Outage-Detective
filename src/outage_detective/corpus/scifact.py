@@ -1,8 +1,4 @@
-"""SciFact, a public benchmark of claims and the abstracts they cite (Wadden et al., 2020).
-
-It has nothing to do with outages. Published scores exist for it, so it shows whether the search
-code itself works.
-"""
+"""SciFact (Wadden et al., 2020), to compare the search code with published scores."""
 
 import json
 from pathlib import Path
@@ -37,7 +33,7 @@ def load(settings: Settings) -> list[Document]:
 
 
 def load_queries(settings: Settings) -> list[tuple[str, str, set[str]]]:
-    """The 300 development claims, which BEIR uses as its test set: (id, claim, cited ids)."""
+    """(id, claim, cited ids) for the 300 dev claims, the ones BEIR tests on."""
     return [
         (str(row["id"]), str(row["claim"]), {str(i) for i in row["cited_doc_ids"]})  # type: ignore[attr-defined]
         for row in _read(_folder(settings) / "claims_dev.jsonl")

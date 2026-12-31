@@ -1,5 +1,3 @@
-"""Symptom queries, their split, and the checks that keep the cause out of them."""
-
 import hashlib
 import re
 from dataclasses import dataclass
@@ -10,7 +8,7 @@ from ..models import Document
 
 Split = Literal["dev", "test"]
 
-# Words that name a cause. A query labelled with that cause must not contain them.
+# a query must not contain the words for its own cause
 GIVEAWAYS = {
     "config": r"config|misconfig|wrong setting|policy change",
     "bug": r"\bbugs?\b|defect|race condition|memory leak|regex|null pointer",
@@ -40,7 +38,7 @@ class Query:
 
 
 def split_of(group: str) -> Split:
-    """A third of the events tune the system. The rest are only for the final numbers."""
+    """One third dev, two thirds test. Hashed by event so reports of one event stay together."""
     return "dev" if int(hashlib.sha256(group.encode()).hexdigest(), 16) % 3 == 0 else "test"
 
 
@@ -58,7 +56,6 @@ def _shingles(text: str) -> set[tuple[str, ...]]:
 
 
 def leaks(query: Query, source: Document) -> list[str]:
-    """Explain how a query gives its answer away. An empty list means that it passed."""
     problems = []
     if match := re.search(GIVEAWAYS[query.cause], query.text, re.IGNORECASE):
         problems.append(f"names its cause ({query.cause}): {match.group()!r}")

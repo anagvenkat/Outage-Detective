@@ -1,12 +1,3 @@
-"""Run retrieval configurations over the test sets and write the results down.
-
-Three questions, each with its own test:
-
-recall   Given only the symptoms, is the incident they came from found?
-cause    With that incident hidden, do other incidents with the same root cause come back?
-scifact  Does the search code reach published scores on a public benchmark?
-"""
-
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -41,7 +32,7 @@ class System:
 class Run:
     system: str
     scores: Scores
-    # Only measured in runs where every query is new, so that caches don't flatter it.
+    # left empty where the queries were already cached
     latency_ms: list[float] = field(default_factory=list)
 
     def summary(self) -> dict[str, Interval]:
@@ -86,7 +77,7 @@ def run_cause(system: System, queries: Sequence[Query], documents: Sequence[Docu
 
 
 def cause_baseline(queries: Sequence[Query], documents: Sequence[Document]) -> Run:
-    """What you get without search: random incidents, and always guessing the commonest causes."""
+    """Random incidents, and always guessing the three most common causes."""
     scores: Scores = defaultdict(list)
     for query in queries:
         visible = [d for d in documents if d.group != query.group]
@@ -125,7 +116,6 @@ def compare(runs: Sequence[Run], baseline: str) -> dict[str, dict[str, Interval]
 
 
 def table(runs: Sequence[Run]) -> str:
-    """A Markdown table of means with 95% intervals."""
     metrics = list(runs[0].scores)
     timed = all(run.latency_ms for run in runs)
     headings = [*metrics, "median ms"] if timed else metrics

@@ -1,5 +1,3 @@
-"""HTTP API and web page."""
-
 import logging
 import os
 from collections.abc import AsyncIterator
@@ -39,7 +37,6 @@ class SearchResponse(BaseModel):
 
 
 def claude_client() -> Any | None:
-    """A client when the optional package and a credential are there, else None."""
     if find_spec("anthropic") is None:
         return None
     if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
@@ -50,8 +47,6 @@ def claude_client() -> Any | None:
 
 
 def create_app(searcher: Searcher | None = None, client: Any | None = None) -> FastAPI:
-    """Build the app. Tests pass their own searcher and client."""
-
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings = get_settings()
@@ -60,7 +55,7 @@ def create_app(searcher: Searcher | None = None, client: Any | None = None) -> F
                 log.info("No index yet, building it")
                 await run_in_threadpool(build_index, settings)
             app.state.searcher = (await run_in_threadpool(open_searcher, settings))[0]
-            # The first query loads the model, so run one before taking traffic.
+            # loads the model
             await run_in_threadpool(app.state.searcher.search, "warm up")
         else:
             app.state.searcher = searcher
@@ -70,7 +65,6 @@ def create_app(searcher: Searcher | None = None, client: Any | None = None) -> F
     app = FastAPI(title="Outage Detective", lifespan=lifespan)
 
     async def find(request: Request, body: SearchRequest) -> SearchResult:
-        # Search is CPU work, so it runs outside the event loop.
         found: SearchResult = await run_in_threadpool(
             request.app.state.searcher.search, body.symptoms, 10, body.mode, body.rerank
         )
@@ -90,7 +84,6 @@ def create_app(searcher: Searcher | None = None, client: Any | None = None) -> F
 
     @app.post("/api/explain")
     async def explanation(request: Request, body: SearchRequest) -> StreamingResponse:
-        """Stream the explanation as server-sent events."""
         if request.app.state.client is None:
             raise HTTPException(503, "Set ANTHROPIC_API_KEY to turn on explanations.")
         found = await find(request, body)

@@ -1,5 +1,3 @@
-"""Corpora. To search another topic, add a function that returns a list of documents."""
-
 from collections.abc import Callable
 
 from ..config import Settings

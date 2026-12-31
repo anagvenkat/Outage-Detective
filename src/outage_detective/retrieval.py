@@ -1,5 +1,3 @@
-"""Hybrid search with an optional re-ranking stage."""
-
 from collections.abc import Collection
 from dataclasses import dataclass, field
 from time import perf_counter
@@ -16,7 +14,7 @@ from .rerank import Reranker
 
 Mode = Literal["lexical", "dense", "hybrid"]
 
-# The constant from the paper on reciprocal rank fusion (Cormack et al., 2009).
+# from the RRF paper, Cormack et al. 2009
 RRF_K = 60
 
 
@@ -27,7 +25,6 @@ class SearchResult:
 
 
 def _ranks(scores: Floats, eligible: np.ndarray) -> dict[int, int]:
-    """Map document rows to ranks from 1. Leaves out documents that aren't eligible."""
     order = np.argsort(-scores, kind="stable")
     return {int(row): rank for rank, row in enumerate(order[eligible[order]], start=1)}
 
@@ -53,13 +50,12 @@ class Searcher:
         self._bm25 = Bm25Index(self._texts)
 
     def _per_document(self, passage_scores: Floats) -> Floats:
-        """A document is as good as its best passage."""
+        """Max over each document's passages."""
         best = np.full(len(self._corpus.documents), -np.inf, dtype=np.float32)
         np.maximum.at(best, self._doc_rows, passage_scores)
         return best
 
     def _best_rows(self, documents: list[int], passage_scores: Floats, count: int) -> np.ndarray:
-        """The passages of each document that the first stage liked most."""
         best = []
         for document in documents:
             own = np.flatnonzero(self._doc_rows == document)
@@ -112,7 +108,6 @@ class Searcher:
             passage_scores[rows] = close
             best = self._per_document(passage_scores)
             rerank_scores = {row: float(best[row]) for row in head}
-            # Candidates that the re-ranker didn't read keep their order below the ones it did.
             found = sorted(head, key=lambda r: -rerank_scores[r]) + found[self._candidates :]
             timings["rerank"] = (perf_counter() - start) * 1000
 
