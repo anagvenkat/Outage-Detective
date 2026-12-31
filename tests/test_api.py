@@ -59,3 +59,5 @@ def test_explanation_is_streamed_as_events(searcher, monkeypatch):
 
 def test_page_is_served(client):
     assert "Outage Detective" in client.get("/").text
+    font = client.get("/static/fonts/ibm-plex-sans-400.woff2")
+    assert font.status_code == 200
