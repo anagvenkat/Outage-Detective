@@ -40,6 +40,8 @@ button:disabled { opacity: .5; cursor: default; }
 #answer:not(:empty) { margin-top: 8px; }
 #answer button { background: var(--cite); border: 0; border-radius: 2px; padding: 0 4px;
   margin-left: 2px; font-size: 12px; }
+.head { display: flex; gap: 12px; align-items: baseline; }
+.head h2 { margin-right: auto; }
 .cause { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 6px 0;
   background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
 .cause span:last-child { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -58,6 +60,7 @@ button:disabled { opacity: .5; cursor: default; }
 .incident p.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
   overflow: hidden; }
 .meta { font-size: 13px; color: var(--muted); }
+#all { color: var(--link); }
 @media (max-width: 760px) {
   #results { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .incident { grid-template-columns: minmax(0, 1fr); }
@@ -89,11 +92,15 @@ button:disabled { opacity: .5; cursor: default; }
     <section>
       <h2>Causes</h2>
       <div id="causes"></div>
-      <p class="note">Closer matches count more, so the order isn't only by number. Click a cause to
+      <p class="note">Closer matches count more, so the order isn't only by number. Pick a cause to
         see its incidents.</p>
     </section>
     <section>
-      <h2>Incidents</h2>
+      <div class="head">
+        <h2>Incidents</h2>
+        <span id="count" class="meta" role="status"></span>
+        <button id="all" class="link meta" hidden>Show all</button>
+      </div>
       <ol id="incidents"></ol>
     </section>
   </div>
@@ -125,8 +132,12 @@ function select(cause) {
     node.setAttribute("aria-pressed", on);
     node.nextSibling.hidden = !on;
   }
-  for (const node of document.querySelectorAll(".incident"))
+  const incidents = [...document.querySelectorAll(".incident")];
+  for (const node of incidents)
     node.hidden = !!selected && !node.dataset.causes.split(" ").includes(selected);
+  const shown = incidents.filter(node => !node.hidden).length;
+  $("count").textContent = selected ? `${shown} of ${incidents.length}, ${names[selected]}` : "";
+  $("all").hidden = !selected;
 }
 
 function showCauses(hypotheses, total) {
@@ -193,6 +204,8 @@ $("form").addEventListener("submit", async event => {
     showCauses(data.hypotheses, data.hits.length);
     showIncidents(data.hits);
     selected = null;
+    $("count").textContent = "";
+    $("all").hidden = true;
     for (const [i, node] of document.querySelectorAll(".checks").entries()) node.hidden = i > 0;
     $("results").hidden = !data.hits.length;
     for (const node of document.querySelectorAll(".incident p"))
@@ -238,6 +251,8 @@ $("ask").addEventListener("click", async () => {
   }
   $("ask").disabled = false;
 });
+
+$("all").addEventListener("click", () => select(selected));
 
 for (const button of document.querySelectorAll(".example"))
   button.addEventListener("click", () => {
