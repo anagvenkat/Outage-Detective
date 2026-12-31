@@ -28,7 +28,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
 .link { background: none; border: 0; padding: 0; color: var(--link); text-align: left; }
 .link:hover { text-decoration: underline; }
-.row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 8px; }
+.row, .examples { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.row { margin-top: 8px; }
 #go, #ask { background: var(--cite); border: 1px solid var(--muted); border-radius: 3px; padding: 4px 12px; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
 #status { min-height: 24px; margin-top: 8px; color: var(--muted); }
@@ -61,9 +62,15 @@ button:disabled { opacity: .5; cursor: default; }
   overflow: hidden; }
 .meta { font-size: 13px; color: var(--muted); }
 #all { color: var(--link); }
+#more-causes { display: none; }
 @media (max-width: 760px) {
   #results { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .incident { grid-template-columns: minmax(0, 1fr); }
+  .examples { flex-direction: column; align-items: flex-start; gap: 0; width: 100%; }
+  .example, #more-causes { min-height: 40px; }
+  /* the first cause and its checks stay, so the incidents aren't a screen away */
+  #causes:not(.open) > :nth-child(n + 3), #causes:not(.open) ~ .note { display: none; }
+  #causes:not(.open) + #more-causes { display: block; width: 100%; border-top: 1px solid var(--line); }
 }
 </style>
 </head>
@@ -76,10 +83,12 @@ button:disabled { opacity: .5; cursor: default; }
     <textarea id="symptoms" maxlength="2000" required></textarea>
     <div class="row">
       <button id="go">Search postmortems</button>
-      <span class="meta">Examples:</span>
-      <button type="button" class="link example">database refuses writes</button>
-      <button type="button" class="link example">edge servers at 100% CPU</button>
-      <button type="button" class="link example">reconnect storm</button>
+      <div class="examples">
+        <span class="meta">Examples:</span>
+        <button type="button" class="link example">database refuses writes</button>
+        <button type="button" class="link example">edge servers at 100% CPU</button>
+        <button type="button" class="link example">reconnect storm</button>
+      </div>
     </div>
   </form>
   <p id="status" role="status"></p>
@@ -92,6 +101,7 @@ button:disabled { opacity: .5; cursor: default; }
     <section>
       <h2>Causes</h2>
       <div id="causes"></div>
+      <button id="more-causes" class="link">More causes</button>
       <p class="note">Closer matches count more, so the order isn't only by number. Pick a cause to
         see its incidents.</p>
     </section>
@@ -152,6 +162,11 @@ function showCauses(hypotheses, total) {
   }));
 }
 
+$("more-causes").addEventListener("click", () => {
+  $("causes").classList.add("open");
+  document.querySelectorAll(".cause")[1]?.focus();
+});
+
 function ranks(hit) {
   const parts = [];
   if (hit.dense_rank) parts.push(`embedding rank ${hit.dense_rank}`);
@@ -204,6 +219,7 @@ $("form").addEventListener("submit", async event => {
     showCauses(data.hypotheses, data.hits.length);
     showIncidents(data.hits);
     selected = null;
+    $("causes").classList.toggle("open", data.hypotheses.length < 2);
     $("count").textContent = "";
     $("all").hidden = true;
     for (const [i, node] of document.querySelectorAll(".checks").entries()) node.hidden = i > 0;
