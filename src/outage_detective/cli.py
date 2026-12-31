@@ -1,4 +1,4 @@
-"""Command line: outage index | search | eval | check-data | serve."""
+"""Command line: outage index | search | eval | gate | check-data | serve."""
 
 from pathlib import Path
 from typing import Annotated
@@ -130,6 +130,32 @@ def evaluate(
     if output:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(report + "\n", encoding="utf-8")
+
+
+# Below the scores measured on the development queries, with room for small numeric differences.
+FLOORS = {"mrr@10": 0.87, "ndcg@10": 0.25}
+
+
+@app.command()
+def gate() -> None:
+    """Fail if first-stage search got worse. Fast enough to run on every push."""
+    settings = _settings(corpus="postmortems", embedder="minilm-l6", reranker="none")
+    build_index(settings)
+    searcher, corpus = open_searcher(settings)
+    system = runner.System("hybrid", searcher, "hybrid")
+    queries = runner.pick(
+        load_queries(read_annotations(settings.data_dir / "annotations.psv")), "dev"
+    )
+    scores = {
+        **runner.run_recall(system, queries, corpus.documents).summary(),
+        **runner.run_cause(system, queries, corpus.documents).summary(),
+    }
+    failed = False
+    for metric, floor in FLOORS.items():
+        ok = scores[metric].mean >= floor
+        failed |= not ok
+        typer.echo(f"{'ok  ' if ok else 'FAIL'} {metric} {scores[metric].mean:.3f}, floor {floor}")
+    raise typer.Exit(failed)
 
 
 @app.command()
