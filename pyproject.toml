@@ -36,7 +36,6 @@ packages = ["src/outage_detective"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["models: needs the downloaded ONNX models and corpus"]
 
 [tool.ruff]
 line-length = 100
