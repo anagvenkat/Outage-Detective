@@ -5,6 +5,8 @@
 Search 239 public postmortems by symptom. Paste what you're seeing, get the incidents that looked
 similar, what caused them, and what to check first.
 
+**Try it: [outage-detective.vercel.app](https://outage-detective.vercel.app/)**
+
 ![Search results for a reconnect storm](docs/screenshot.png)
 
 BM25 and embeddings, merged with reciprocal rank fusion. Two re-rankers are included but off,
