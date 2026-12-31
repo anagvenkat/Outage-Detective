@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from typing import Annotated
 
@@ -35,7 +36,11 @@ def index(corpus: CorpusName = "postmortems", embedder: EmbedderName | None = No
 
 @app.command()
 def search(
-    symptoms: str, limit: int = 5, mode: Mode = "hybrid", reranker: RerankerName | None = None
+    symptoms: str,
+    limit: int = 5,
+    mode: Mode = "hybrid",
+    reranker: RerankerName | None = None,
+    as_json: Annotated[bool, typer.Option("--json", help="Print JSON for scripts.")] = False,
 ) -> None:
     """Find incidents with similar symptoms and rank the likely causes."""
     settings = _settings(reranker=reranker)
@@ -45,8 +50,16 @@ def search(
         typer.echo(str(error), err=True)
         raise typer.Exit(1) from None
     result = searcher.search(symptoms, max(limit, 10), mode)
+    causes = diagnose(result.hits)
+    if as_json:
+        body = {
+            "causes": [c.model_dump() for c in causes],
+            "incidents": [h.model_dump() for h in result.hits[:limit]],
+        }
+        typer.echo(json.dumps(body, indent=2))
+        return
     typer.echo("Likely causes")
-    for guess in diagnose(result.hits)[:3]:
+    for guess in causes[:3]:
         typer.echo(f"  {guess.share:4.0%}  {guess.name}. First check: {guess.checks[0]}")
     typer.echo("\nSimilar incidents")
     for number, hit in enumerate(result.hits[:limit], start=1):
