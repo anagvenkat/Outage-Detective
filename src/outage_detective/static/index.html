@@ -74,6 +74,7 @@ mark { background: var(--mark); color: var(--text); border-radius: 2px; }
   #results { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .incident { grid-template-columns: minmax(0, 1fr); }
   .examples { flex-direction: column; align-items: flex-start; gap: 0; width: 100%; }
+  main:has(#results:not([hidden])) .examples { display: none; }
   .example, #more-causes, #go { min-height: 44px; }
   .cause { padding: 12px 0; }
   .incident .link { min-height: 32px; }
