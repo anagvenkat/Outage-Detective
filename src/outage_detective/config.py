@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     data_dir: Path = Path("data")
     corpus: str = "postmortems"
     embedder: str = "minilm-l6"
-    reranker: str = "none"
+    reranker: str = "maxsim"
     # How many incidents the first stage hands to the re-ranker.
     candidates: int = 30
     llm_model: str = "claude-opus-5-6"

@@ -58,6 +58,14 @@ class Searcher:
         np.maximum.at(best, self._doc_rows, passage_scores)
         return best
 
+    def _best_rows(self, documents: list[int], passage_scores: Floats, count: int) -> np.ndarray:
+        """The passages of each document that the first stage liked most."""
+        best = []
+        for document in documents:
+            own = np.flatnonzero(self._doc_rows == document)
+            best.append(own[np.argsort(-passage_scores[own])][:count])
+        return np.concatenate(best)
+
     def search(
         self,
         query: str,
@@ -98,7 +106,7 @@ class Searcher:
         if rerank and self._reranker and found:
             start = perf_counter()
             head = found[: self._candidates]
-            rows = np.flatnonzero(np.isin(self._doc_rows, head))
+            rows = self._best_rows(head, passage_scores, self._reranker.passages_per_candidate)
             close = self._reranker.score(query, [self._texts[i] for i in rows])
             passage_scores = np.full(len(self._texts), -np.inf, dtype=np.float32)
             passage_scores[rows] = close

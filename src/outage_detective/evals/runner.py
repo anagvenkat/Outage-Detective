@@ -9,7 +9,7 @@ scifact  Does the search code reach published scores on a public benchmark?
 
 from collections import Counter, defaultdict
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from statistics import mean, median
 
 from ..diagnose import diagnose
@@ -41,7 +41,8 @@ class System:
 class Run:
     system: str
     scores: Scores
-    latency_ms: list[float]
+    # Only measured in runs where every query is new, so that caches don't flatter it.
+    latency_ms: list[float] = field(default_factory=list)
 
     def summary(self) -> dict[str, Interval]:
         return {metric: bootstrap(values) for metric, values in self.scores.items()}
@@ -69,7 +70,6 @@ def run_recall(system: System, queries: Sequence[Query], documents: Sequence[Doc
 
 def run_cause(system: System, queries: Sequence[Query], documents: Sequence[Document]) -> Run:
     scores: Scores = defaultdict(list)
-    latency = []
     for query in queries:
         visible = [d for d in documents if d.group != query.group]
         relevant = {d.id for d in visible if query.cause in d.labels}
@@ -82,8 +82,7 @@ def run_cause(system: System, queries: Sequence[Query], documents: Sequence[Docu
         scores["ndcg@10"].append(ndcg_at(ranked, relevant))
         scores["cause@1"].append(hit_at(guesses, {query.cause}, 1))
         scores["cause@3"].append(hit_at(guesses, {query.cause}, 3))
-        latency.append(sum(result.timings_ms.values()))
-    return Run(system.name, dict(scores), latency)
+    return Run(system.name, dict(scores))
 
 
 def cause_baseline(queries: Sequence[Query], documents: Sequence[Document]) -> Run:
@@ -97,7 +96,7 @@ def cause_baseline(queries: Sequence[Query], documents: Sequence[Document]) -> R
         scores["ndcg@10"].append(share)
         scores["cause@1"].append(hit_at(common, {query.cause}, 1))
         scores["cause@3"].append(hit_at(common, {query.cause}, 3))
-    return Run("no search", dict(scores), [0.0])
+    return Run("no search", dict(scores))
 
 
 def run_scifact(system: System, queries: Sequence[tuple[str, str, set[str]]]) -> Run:
@@ -128,14 +127,15 @@ def compare(runs: Sequence[Run], baseline: str) -> dict[str, dict[str, Interval]
 def table(runs: Sequence[Run]) -> str:
     """A Markdown table of means with 95% intervals."""
     metrics = list(runs[0].scores)
-    lines = [
-        f"| System | {' | '.join(metrics)} | Median ms |",
-        f"|---|{'---|' * len(metrics)}---|",
-    ]
+    timed = all(run.latency_ms for run in runs)
+    headings = [*metrics, "median ms"] if timed else metrics
+    lines = [f"| System | {' | '.join(headings)} |", f"|---|{'---|' * len(headings)}"]
     for run in runs:
         summary = run.summary()
         cells = [f"{i.mean:.3f} ({i.low:.2f} to {i.high:.2f})" for i in summary.values()]
-        lines.append(f"| {run.system} | {' | '.join(cells)} | {run.median_latency:.0f} |")
+        if timed:
+            cells.append(f"{run.median_latency:.0f}")
+        lines.append(f"| {run.system} | {' | '.join(cells)} |")
     return "\n".join(lines)
 
 

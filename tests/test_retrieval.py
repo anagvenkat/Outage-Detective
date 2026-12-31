@@ -38,6 +38,7 @@ def test_fused_score_is_the_sum_of_reciprocal_ranks(corpus, embedder):
 
 class PrefersDns:
     name = "prefers-dns"
+    passages_per_candidate = 1
 
     def score(self, query, passages):
         return np.array([float("resolve" in p) for p in passages], dtype=np.float32)

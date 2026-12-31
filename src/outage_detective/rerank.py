@@ -15,6 +15,8 @@ CACHED_PAIRS = 50_000
 
 class Reranker(Protocol):
     name: str
+    # How many passages of each candidate to read. More is better and slower.
+    passages_per_candidate: int
 
     def score(self, query: str, passages: list[str]) -> Floats: ...
 
@@ -26,6 +28,8 @@ class MaxSimReranker:
     """
 
     name = "maxsim"
+    # Cheap, because passage vectors are cached.
+    passages_per_candidate = 10
 
     def __init__(self, embedder: OnnxEmbedder) -> None:
         self._embedder = embedder
@@ -46,6 +50,9 @@ class MaxSimReranker:
 
 class CrossEncoderReranker:
     """A model that reads query and passage together and outputs one relevance score."""
+
+    # Reading all passages took three times as long and gained almost nothing on the dev queries.
+    passages_per_candidate = 1
 
     def __init__(self, name: str, model: OnnxModel) -> None:
         self.name = name
