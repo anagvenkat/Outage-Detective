@@ -27,6 +27,8 @@ def test_search_returns_causes_with_evidence(client):
     assert body["hypotheses"][0]["cause"] == "limit"
     found = {h["document"]["id"] for h in body["hits"]}
     assert set(body["hypotheses"][0]["evidence"]) <= found
+    assert len(body["shared_words"]) == len(body["hits"])
+    assert {"database", "disk", "full"} <= set(body["shared_words"][0])
     assert set(body["timings_ms"]) == {"dense", "lexical"}
 
 

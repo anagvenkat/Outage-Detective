@@ -2,7 +2,7 @@ import math
 
 import pytest
 
-from outage_detective.index.bm25 import Bm25Index, tokenize
+from outage_detective.index.bm25 import Bm25Index, shared_words, tokenize
 
 
 def test_tokenizer_joins_word_forms_and_keeps_versions():
@@ -15,6 +15,18 @@ def test_tokenizer_joins_word_forms_and_keeps_versions():
         "connection",
         "drop",
     ]
+
+
+def test_shared_words_are_given_as_the_text_writes_them():
+    text = "Clients kept Reconnecting to the server, and more servers crashed."
+    assert shared_words("The server crashes once clients reconnect", text) == [
+        "clients",
+        "crashed",
+        "reconnecting",
+        "server",
+        "servers",
+    ]
+    assert shared_words("It still didn't work, and even more", "still more work, didn't it") == []
 
 
 def test_score_matches_the_formula():
