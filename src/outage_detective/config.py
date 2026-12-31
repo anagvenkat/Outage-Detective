@@ -1,7 +1,12 @@
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+CorpusName = Literal["postmortems", "scifact"]
+EmbedderName = Literal["minilm-l6", "bge-small"]
+RerankerName = Literal["none", "maxsim", "cross-encoder"]
 
 
 class Settings(BaseSettings):
@@ -9,10 +14,10 @@ class Settings(BaseSettings):
 
     cache_dir: Path = Path(".cache")
     data_dir: Path = Path("data")
-    corpus: str = "postmortems"
-    embedder: str = "minilm-l6"
+    corpus: CorpusName = "postmortems"
+    embedder: EmbedderName = "minilm-l6"
     # off because neither re-ranker beat hybrid search, see results/test.md
-    reranker: str = "none"
+    reranker: RerankerName = "none"
     # documents passed to the re-ranker
     candidates: int = 30
     llm_model: str = "claude-opus-5-6"

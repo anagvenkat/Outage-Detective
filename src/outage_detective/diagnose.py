@@ -26,7 +26,7 @@ def _votes(labels: tuple[str, ...]) -> dict[str, float]:
 def diagnose(hits: list[Hit], voters: int = VOTERS) -> list[Hypothesis]:
     """Each hit votes for its causes with weight 1/sqrt(rank).
 
-    I tried dividing by how common a cause is. No gain on dev, so it's not here.
+    Dividing by how common a cause is made no difference on dev.
     """
     totals: Counter[str] = Counter()
     evidence: dict[str, list[str]] = {}

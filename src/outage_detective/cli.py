@@ -3,7 +3,7 @@ from typing import Annotated
 
 import typer
 
-from .config import Settings, get_settings
+from .config import CorpusName, EmbedderName, RerankerName, Settings, get_settings
 from .corpus import SOURCES, scifact
 from .corpus.postmortems import read_annotations
 from .diagnose import diagnose
@@ -14,15 +14,16 @@ from .index.store import IndexNotBuilt
 from .retrieval import Mode
 
 
-def _settings(**overrides: str) -> Settings:
-    return get_settings().model_copy(update={k: v for k, v in overrides.items() if v})
+def _settings(**overrides: str | None) -> Settings:
+    given = {k: v for k, v in overrides.items() if v is not None}
+    return Settings.model_validate(get_settings().model_dump() | given)
 
 
 app = typer.Typer(no_args_is_help=True, add_completion=False)
 
 
 @app.command()
-def index(corpus: str = "postmortems", embedder: str = "") -> None:
+def index(corpus: CorpusName = "postmortems", embedder: EmbedderName | None = None) -> None:
     """Download the corpus and the model, and build the index."""
     settings = _settings(corpus=corpus, embedder=embedder)
     report = build_index(settings)
@@ -33,7 +34,9 @@ def index(corpus: str = "postmortems", embedder: str = "") -> None:
 
 
 @app.command()
-def search(symptoms: str, limit: int = 5, mode: Mode = "hybrid", reranker: str = "") -> None:
+def search(
+    symptoms: str, limit: int = 5, mode: Mode = "hybrid", reranker: RerankerName | None = None
+) -> None:
     """Find incidents with similar symptoms and rank the likely causes."""
     settings = _settings(reranker=reranker)
     try:
