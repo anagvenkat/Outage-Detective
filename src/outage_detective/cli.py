@@ -1,4 +1,4 @@
-"""Command line: outage index | search | eval | check-data."""
+"""Command line: outage index | search | eval | check-data | serve."""
 
 from pathlib import Path
 from typing import Annotated
@@ -14,6 +14,12 @@ from .evals.dataset import Split, leaks, load_queries
 from .factory import build_index, open_searcher
 from .index.store import IndexNotBuilt
 from .retrieval import Mode
+
+
+def _settings(**overrides: str) -> Settings:
+    """Settings from the environment, with the options that were given on the command line."""
+    return get_settings().model_copy(update={k: v for k, v in overrides.items() if v})
+
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
 
@@ -126,6 +132,9 @@ def evaluate(
         output.write_text(report + "\n", encoding="utf-8")
 
 
-def _settings(**overrides: str) -> Settings:
-    """Settings from the environment, with the options that were given on the command line."""
-    return get_settings().model_copy(update={k: v for k, v in overrides.items() if v})
+@app.command()
+def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
+    """Run the API and the web page. Builds the index first if there is none."""
+    import uvicorn
+
+    uvicorn.run("outage_detective.api:create_app", factory=True, host=host, port=port)
