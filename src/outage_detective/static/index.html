@@ -13,7 +13,7 @@
 @font-face { font-family: Typed; font-display: swap;
   src: url(/static/fonts/courier-prime-400.woff2) format("woff2"); }
 :root {
-  --board: #1f1e1c; --chalk: #efeae0; --chalk-dim: #aaa499; --string: #6f6a62;
+  --board: #1f1e1c; --chalk: #efeae0; --chalk-dim: #aaa499;
   --paper: #f4f0e7; --sheet: #fbf9f4; --ink: #211e1a; --ink-dim: #655d53; --line: #ded7c9;
   --thread: #ee5a45; --red: #b8321f;
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -41,11 +41,9 @@ h1 { font-size: 28px; line-height: 32px; letter-spacing: -.01em; }
   gap: 32px 88px; align-items: start; }
 #board.empty { grid-template-columns: 400px minmax(0, 1fr); }
 #threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-#threads path { fill: none; stroke: var(--string); stroke-width: 1.25; }
-#threads path.other { stroke-dasharray: 4 4; }
-#threads path.lit { stroke: var(--thread); stroke-width: 2; }
-#threads circle { fill: var(--string); }
-#threads circle.lit { fill: var(--thread); }
+#threads path { fill: none; stroke: var(--thread); stroke-width: 1.5; }
+#threads path.other { stroke-dasharray: 3 3; }
+#threads circle { fill: var(--thread); }
 #threads.new { animation: appear .4s var(--ease); }
 @keyframes appear { from { opacity: 0; } }
 
@@ -167,7 +165,7 @@ mark { background: none; color: inherit; text-decoration: underline 2px var(--th
     </div>
     <p id="key" hidden>
       <span><i></i>Main cause</span><span><i class="other"></i>Other cause</span>
-      <span>Closest incidents and likeliest causes come first</span>
+      <span>Pick a cause to see its incidents</span>
     </p>
   </div>
 </div>
@@ -265,35 +263,43 @@ const svg = (tag, attributes) => {
   return node;
 };
 
-// your description to each incident, then each incident to its causes
+// your description to the incidents with the lit cause, then on to that cause
 function drawThreads() {
-  if (!hits.length) return $("threads").replaceChildren();
+  const cause = document.querySelector(".cause.lit");
+  if (!hits.length || !cause) return $("threads").replaceChildren();
   const board = $("board").getBoundingClientRect();
   const edge = (node, side) => {
     const box = node.getBoundingClientRect();
     return [box[side] - board.left, box.top + box.height / 2 - board.top];
   };
-  const lines = [], pins = [];
-  const thread = ([x1, y1], [x2, y2], lit, other) => lines.push(svg("path", {
-    d: `M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + 12} ${x2} ${y2}`,
-    class: `${lit ? "lit" : ""} ${other ? "other" : ""}` }));
-  const pin = ([cx, cy], lit) => pins.push(svg("circle", { cx, cy, r: 4, class: lit ? "lit" : "" }));
+  const parts = [];
+  const line = (d, other) => parts.push(svg("path", { d, class: other ? "other" : "" }));
+  const pin = ([cx, cy]) => parts.push(svg("circle", { cx, cy, r: 4 }));
+  // every line in a gap turns at the same place, so they join instead of crossing
+  const thread = ([x1, y1], [x2, y2], other) => {
+    const middle = (x1 + x2) / 2, r = Math.min(8, Math.abs(y2 - y1) / 2), down = Math.sign(y2 - y1);
+    line(`M${x1} ${y1}H${middle - r}`, other);
+    line(`M${middle - r} ${y1}Q${middle} ${y1} ${middle} ${y1 + r * down}V${y2 - r * down}`
+      + `Q${middle} ${y2} ${middle + r} ${y2}H${x2}`);
+  };
 
-  const note = edge($("form"), "right");
+  const note = edge($("form"), "right"), end = edge(cause, "left");
   const beside = note[0] < edge($("slips"), "left")[0];
-  const causes = Object.fromEntries([...document.querySelectorAll(".cause")].map(node =>
-    [node.dataset.cause, { at: edge(node, "left"), lit: node.classList.contains("lit") }]));
+  // almost level looks like a mistake, so make it level
+  for (const node of document.querySelectorAll("#slips .lit")) {
+    const [, y] = edge(node, "right");
+    if (Math.abs(y - end[1]) < 6) end[1] = y;
+  }
   document.querySelectorAll("#slips button").forEach((node, i) => {
-    const lit = node.classList.contains("lit"), left = edge(node, "left"), right = edge(node, "right");
-    if (beside) { thread(note, left, lit); pin(left, lit); }
-    hits[i].document.labels.forEach((label, n) => thread(right, causes[label].at, causes[label].lit, n > 0));
-    pin(right, lit);
+    if (!node.classList.contains("lit")) return;
+    const left = edge(node, "left"), right = edge(node, "right");
+    if (beside) { thread(note, left); pin(left); }
+    thread(right, end, hits[i].document.labels[0] !== cause.dataset.cause);
+    pin(right);
   });
-  if (beside) pin(note, true);
-  for (const { at, lit } of Object.values(causes)) pin(at, lit);
-  // lit threads go on top
-  lines.sort((a, b) => a.classList.contains("lit") - b.classList.contains("lit"));
-  $("threads").replaceChildren(...lines, ...pins);
+  if (beside) pin(note);
+  pin(end);
+  $("threads").replaceChildren(...parts);
 }
 new ResizeObserver(drawThreads).observe($("board"));
 
