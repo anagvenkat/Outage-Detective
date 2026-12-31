@@ -3,134 +3,199 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f1e1c">
 <title>Outage Detective</title>
 <style>
+@font-face { font-family: Plex; font-weight: 400; font-display: swap;
+  src: url(/static/fonts/ibm-plex-sans-400.woff2) format("woff2"); }
+@font-face { font-family: Plex; font-weight: 500; font-display: swap;
+  src: url(/static/fonts/ibm-plex-sans-500.woff2) format("woff2"); }
+@font-face { font-family: Typed; font-display: swap;
+  src: url(/static/fonts/courier-prime-400.woff2) format("woff2"); }
 :root {
-  --bg: #fff; --text: #202124; --muted: #5f6368; --line: #dcdee0; --link: #0b57b7; --cite: #eceef0;
-  --mark: #ffe9a8;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17181a; --text: #e3e4e6; --muted: #9da0a5; --line: #36383c; --link: #8ab4f0; --cite: #2c2e32;
-    --mark: #5c4813;
-  }
+  --board: #1f1e1c; --chalk: #efeae0; --chalk-dim: #aaa499; --string: #6f6a62;
+  --paper: #f4f0e7; --sheet: #fbf9f4; --ink: #211e1a; --ink-dim: #655d53; --line: #ded7c9;
+  --thread: #ee5a45; --red: #b8321f;
+  --ease: cubic-bezier(.22, 1, .36, 1);
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
-main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
-h1 { font-size: 20px; font-weight: 600; margin: 0; }
-#intro { margin-bottom: 20px; color: var(--muted); }
-h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
-p { margin: 0; }
-label { display: block; margin-bottom: 4px; }
-textarea { width: 100%; min-height: 80px; resize: vertical; padding: 8px 12px; color: inherit;
-  background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; font: inherit; }
+body { margin: 0; background: var(--sheet); color: var(--ink); font: 15px/1.5 Plex, system-ui, sans-serif; }
+body:has(.empty) { background: var(--board); }
+h1, h2, p, ol, ul { margin: 0; }
+h1, h2 { font-weight: 500; }
 button { font: inherit; color: inherit; cursor: pointer; }
-button:disabled { opacity: .5; cursor: default; }
-.link { background: none; border: 0; padding: 0; color: var(--link); text-align: left; }
-.incident .link { min-height: 24px; }
-.link:hover { text-decoration: underline; }
-.row, .examples { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
-.row { margin-top: 12px; }
-#go, #ask { min-height: 36px; padding: 0 16px; border: 1px solid var(--muted); border-radius: 6px;
-  background: var(--cite); }
-#go { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 500; }
-#go:hover:enabled { opacity: .88; }
-:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
-#status { min-height: 24px; margin-top: 8px; color: var(--muted); }
-#status.bad { color: var(--text); font-weight: 600; }
-#results { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; margin-top: 16px; }
-#results[hidden] { display: none; }
+button:disabled { opacity: .6; cursor: default; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+.link { background: none; border: 0; padding: 0; color: var(--red); text-align: left; }
+.link:hover, a:hover { text-decoration: underline; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--thread); outline-offset: 2px; }
+
+/* the board */
+#top { background: var(--board); color: var(--chalk); }
+#top .wrap { padding-top: 32px; padding-bottom: 48px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 32px; }
+h1 { font-size: 28px; line-height: 32px; letter-spacing: -.01em; }
+#intro { color: var(--chalk-dim); }
+#board { position: relative; display: grid; grid-template-columns: 320px minmax(0, 1fr) 232px;
+  gap: 32px 88px; align-items: start; }
+#board.empty { grid-template-columns: 400px minmax(0, 1fr); }
+#threads { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+#threads path { fill: none; stroke: var(--string); stroke-width: 1.25; }
+#threads path.other { stroke-dasharray: 4 4; }
+#threads path.lit { stroke: var(--thread); stroke-width: 2; }
+#threads circle { fill: var(--string); }
+#threads circle.lit { fill: var(--thread); }
+#threads.new { animation: appear .4s var(--ease); }
+@keyframes appear { from { opacity: 0; } }
+
+#form { padding: 20px; background: var(--paper); color: var(--ink); border-radius: 4px; }
+label { display: block; margin-bottom: 8px; font-weight: 500; }
+textarea { display: block; width: 100%; height: 216px; resize: vertical; padding: 12px; color: inherit;
+  background: var(--sheet); border: 1px solid #8f8678; border-radius: 4px; font: 16px/24px Typed, monospace; }
+#go { width: 100%; min-height: 44px; margin-top: 12px; padding: 0 16px; border: 0; border-radius: 4px;
+  background: var(--ink); color: var(--paper); font-weight: 500; transition: background-color .15s var(--ease); }
+#go:hover:enabled { background: #423c34; }
+.foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: 14px; }
+.foot:has(#status:empty) { height: 0; margin: 0; }
+#status { color: var(--ink-dim); }
+#status.bad { color: var(--red); font-weight: 500; }
+
+#slips, #examples { display: grid; gap: 8px; list-style: none; padding: 0; }
+#slips button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  width: 100%; height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 4px; text-align: left;
+  background: #34322e; color: var(--chalk); font-size: 14px;
+  transition: background-color .15s var(--ease), color .15s var(--ease); }
+#slips button span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#slips time { color: var(--chalk-dim); font: 14px/1 Typed, monospace; }
+#slips button.lit { background: var(--paper); color: var(--ink); }
+#slips button.lit time { color: var(--ink-dim); }
+#slips button:hover { background: #46433d; }
+#slips button.lit:hover { background: #fff; }
+
+#causes { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; align-self: stretch; }
+.cause { display: block; width: 100%; min-height: 44px; padding: 0 0 0 16px; background: none; border: 0;
+  text-align: left; color: var(--chalk); line-height: 20px; }
+.cause span { display: block; }
+.cause span:last-child { color: var(--chalk-dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.cause:hover span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.cause.lit span:first-child { color: var(--thread); font-weight: 500; }
+
+#examples { gap: 16px; }
+#examples li:first-child { color: var(--chalk-dim); }
+.example { display: block; width: 100%; padding: 16px 20px; border: 0; border-radius: 4px; text-align: left;
+  background: #34322e; color: var(--chalk-dim); transition: background-color .15s var(--ease); }
+.example strong { display: block; margin-bottom: 4px; color: var(--chalk); font-weight: 500; }
+.example:hover { background: #46433d; }
+#key { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 24px; color: var(--chalk-dim); font-size: 13px; }
+#key i { display: inline-block; width: 24px; margin-right: 8px; vertical-align: middle;
+  border-top: 1.5px solid var(--chalk-dim); }
+#key i.other { border-top-style: dashed; }
+
+/* the reports */
+#reports { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 32px 88px;
+  padding-top: 40px; padding-bottom: 80px; }
+h2 { font-size: 20px; line-height: 28px; }
 #explain { grid-column: 1 / -1; }
+#checks-box { position: sticky; top: 24px; align-self: start; }
+#ask { min-height: 40px; padding: 0 16px; border: 1px solid #8f8678; border-radius: 4px; background: none; }
 #answer { white-space: pre-wrap; max-width: 75ch; }
-#answer:not(:empty) { margin-top: 8px; }
-#answer button { background: var(--cite); border: 0; border-radius: 2px; padding: 0 4px;
-  margin-left: 2px; font-size: 12px; }
-.head { display: flex; flex-wrap: wrap; align-items: baseline; }
-.head h2 { margin-right: auto; padding-right: 12px; }
-.cause { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 0;
-  background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
-.cause span:last-child { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cause:hover span:first-child { color: var(--link); }
-.cause[aria-pressed=true] span:first-child { color: var(--link); font-weight: 600; }
-.checks { margin: 0 0 12px; padding-left: 20px; font-size: 14px; }
-.note { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
-#incidents { list-style: none; margin: 0; padding: 0; }
-.incident { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 16px;
-  border-top: 1px solid var(--line); padding: 12px 0; }
-.incident[hidden] { display: none; }
-.incident time { color: var(--muted); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.incident a { color: var(--link); text-decoration: none; }
-.incident a:hover { text-decoration: underline; }
-.incident p { margin-top: 4px; font-size: 14px; overflow-wrap: anywhere; }
-.incident p.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
-  overflow: hidden; }
-mark { background: var(--mark); color: var(--text); border-radius: 2px; }
-.meta { font-size: 13px; color: var(--muted); }
-#all { color: var(--link); margin-left: 12px; }
-#more-causes { display: none; }
-@media (max-width: 760px) {
-  #results { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .incident { grid-template-columns: minmax(0, 1fr); }
-  .examples { flex-direction: column; align-items: flex-start; gap: 0; width: 100%; }
-  main:has(#results:not([hidden])) .examples { display: none; }
-  .example, #more-causes, #go { min-height: 44px; }
-  .cause { padding: 12px 0; }
-  .incident .link { min-height: 32px; }
-  /* the first cause and its checks stay, so the incidents aren't a screen away */
-  #causes:not(.open) > :nth-child(n + 3), #causes:not(.open) ~ .note { display: none; }
-  #causes:not(.open) + #more-causes { display: block; width: 100%; border-top: 1px solid var(--line); }
+#answer:not(:empty) { margin-top: 12px; }
+#answer button { margin-left: 2px; padding: 0 4px; border: 0; border-radius: 4px; background: var(--line);
+  font-size: 12px; }
+#checks { margin-top: 16px; padding: 0; list-style: none; }
+#checks li { padding: 12px 0; border-top: 1px solid var(--line); }
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin-bottom: 16px; }
+.head h2 { margin-right: auto; }
+.meta { font-size: 14px; color: var(--ink-dim); }
+.meta.link { color: var(--red); }
+#incidents { list-style: none; padding: 0; }
+.incident { padding: 20px 0; border-top: 1px solid var(--line); scroll-margin-top: 8px; }
+.incident:first-child { padding-top: 12px; }
+.incident a { color: inherit; font-size: 17px; font-weight: 500; text-decoration: underline;
+  text-decoration-color: #b9ae9c; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.incident a:hover { text-decoration-color: currentColor; }
+.incident p { margin-top: 8px; max-width: 75ch; overflow-wrap: anywhere; }
+.incident p.short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.incident .link { min-height: 32px; }
+mark { background: none; color: inherit; text-decoration: underline 2px var(--thread); text-underline-offset: 3px; }
+
+@media (max-width: 1080px) {
+  #board { grid-template-columns: minmax(0, 1fr) 200px; gap: 32px 64px; }
+  #board.empty { grid-template-columns: minmax(0, 1fr); }
+  #form { grid-column: 1 / -1; }
+  textarea { height: 120px; }
+  #reports { grid-template-columns: minmax(0, 1fr); }
+  #checks-box { position: static; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 0 16px; }
+  #top .wrap { padding-top: 24px; padding-bottom: 32px; }
+  header { margin-bottom: 20px; }
+  #form { padding: 16px; }
+  #board { grid-template-columns: minmax(0, 1fr) 112px; gap: 24px 40px; }
+  #slips button { grid-template-columns: minmax(0, 1fr); height: 44px; }
+  #slips time { display: none; }
+  .cause { padding-left: 8px; font-size: 13px; line-height: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, #threads.new { transition: none !important; animation: none; }
 }
 </style>
 </head>
 <body>
-<main>
-  <h1>Outage Detective</h1>
-  <p id="intro">Search public postmortems by symptom</p>
-  <form id="form">
-    <label for="symptoms">What are you seeing?</label>
-    <textarea id="symptoms" maxlength="2000" required></textarea>
-    <div class="row">
-      <button id="go">Search postmortems</button>
-      <div class="examples">
-        <span class="meta">Examples:</span>
-        <button type="button" class="link example">database refuses writes</button>
-        <button type="button" class="link example">edge servers at 100% CPU</button>
-        <button type="button" class="link example">reconnect storm</button>
-      </div>
+<div id="top">
+  <div class="wrap">
+    <header>
+      <h1>Outage Detective</h1>
+      <p id="intro">Search public postmortems by symptom</p>
+    </header>
+    <div id="board" class="empty">
+      <svg id="threads" aria-hidden="true"></svg>
+      <form id="form">
+        <label for="symptoms">What are you seeing?</label>
+        <textarea id="symptoms" maxlength="2000" required></textarea>
+        <button id="go">Search postmortems</button>
+        <div class="foot">
+          <p id="status" role="status"></p>
+          <button type="button" id="again" class="link" hidden>Start over</button>
+        </div>
+      </form>
+      <ul id="examples"><li>Or start from an example</li></ul>
+      <ol id="slips" aria-label="Similar incidents, closest first" hidden></ol>
+      <div id="causes" role="group" aria-label="Causes" hidden></div>
     </div>
-  </form>
-  <p id="status" role="status"></p>
-
-  <div id="results" hidden>
-    <section id="explain" hidden>
-      <button id="ask">Explain with Claude</button>
-      <div id="answer" aria-live="polite"></div>
-    </section>
-    <section>
-      <h2>Causes</h2>
-      <div id="causes"></div>
-      <button id="more-causes" class="link">More causes</button>
-      <p class="note">Closer matches count more, so the order isn't only by number. Pick a cause to
-        see its incidents.</p>
-    </section>
-    <section>
-      <div class="head">
-        <h2>Incidents</h2>
-        <span id="legend" class="meta"><mark>Marked</mark> words are also in your description</span>
-        <span id="count" class="meta" role="status"></span>
-        <button id="all" class="link meta" hidden>Show all</button>
-      </div>
-      <ol id="incidents"></ol>
-    </section>
+    <p id="key" hidden>
+      <span><i></i>Main cause</span><span><i class="other"></i>Other cause</span>
+      <span>Closest incidents and likeliest causes come first</span>
+    </p>
   </div>
+</div>
+
+<main id="reports" class="wrap" hidden>
+  <section id="explain" hidden>
+    <button id="ask">Explain with Claude</button>
+    <div id="answer" aria-live="polite"></div>
+  </section>
+  <section id="checks-box">
+    <h2 id="checks-title"></h2>
+    <ul id="checks"></ul>
+  </section>
+  <section>
+    <div class="head">
+      <h2>Incidents</h2>
+      <span id="legend" class="meta"><mark>Underlined</mark> words are also in your description</span>
+      <span id="count" class="meta" role="status"></span>
+      <button id="all" class="link meta" hidden>Show all</button>
+    </div>
+    <ol id="incidents"></ol>
+  </section>
 </main>
 <script>
 const EXAMPLES = {
-  "database refuses writes": "The primary database rejects every write since this morning, but reads still work. Disk, CPU and memory look normal, and a restart didn't help.",
-  "edge servers at 100% CPU": "CPU on all edge servers worldwide jumped to 100 percent within a minute, and visitors get 502 errors. Our own dashboards don't load either.",
-  "reconnect storm": "A large share of clients got disconnected at once. As they reconnect, session servers run out of memory and crash, which disconnects even more clients.",
+  "Database refuses writes": "The primary database rejects every write since this morning, but reads still work. Disk, CPU and memory look normal, and a restart didn't help.",
+  "Edge servers at 100% CPU": "CPU on all edge servers worldwide jumped to 100 percent within a minute, and visitors get 502 errors. Our own dashboards don't load either.",
+  "Reconnect storm": "A large share of clients got disconnected at once. As they reconnect, session servers run out of memory and crash, which disconnects even more clients.",
 };
 const $ = id => document.getElementById(id);
 const make = (tag, className, text) => {
@@ -139,20 +204,26 @@ const make = (tag, className, text) => {
   if (text !== undefined) node.textContent = text;
   return node;
 };
-let names = {}, anyMarks = false, selected = null, asked = "", running = null;
+let hits = [], hypotheses = [], names = {}, anyMarks = false;
+let selected = null, asked = "", running = null;
 
 function status(text, bad = false) {
   $("status").textContent = text;
   $("status").classList.toggle("bad", bad);
 }
 
+// a cause that was picked filters the reports, otherwise the likeliest one is only lit
 function select(cause) {
   selected = selected === cause ? null : cause;
+  const lit = hypotheses.find(h => h.cause === (selected || hypotheses[0].cause));
   for (const node of document.querySelectorAll(".cause")) {
-    const on = node.dataset.cause === selected;
-    node.setAttribute("aria-pressed", on);
-    node.nextSibling.hidden = !on;
+    node.classList.toggle("lit", node.dataset.cause === lit.cause);
+    node.setAttribute("aria-pressed", node.dataset.cause === selected);
   }
+  document.querySelectorAll("#slips button").forEach((node, i) =>
+    node.classList.toggle("lit", hits[i].document.labels.includes(lit.cause)));
+  $("checks-title").textContent = `${lit.name}: what to check`;
+  $("checks").replaceChildren(...lit.checks.map(c => make("li", "", c)));
   const incidents = [...document.querySelectorAll(".incident")];
   for (const node of incidents)
     node.hidden = !!selected && !node.dataset.causes.split(" ").includes(selected);
@@ -160,24 +231,71 @@ function select(cause) {
   $("count").textContent = selected ? `${shown} of ${incidents.length}, ${names[selected]}` : "";
   $("all").hidden = !selected;
   $("legend").hidden = !!selected || !anyMarks;
+  drawThreads();
 }
 
-function showCauses(hypotheses, total) {
-  $("causes").replaceChildren(...hypotheses.slice(0, 6).flatMap(h => {
+function showBoard() {
+  $("board").classList.toggle("empty", !hits.length);
+  $("examples").hidden = !!hits.length;
+  $("again").hidden = !hits.length;
+  for (const id of ["slips", "causes", "key", "reports"]) $(id).hidden = !hits.length;
+  $("slips").replaceChildren(...hits.map(({ document: doc }, i) => {
+    const item = make("li"), button = make("button");
+    button.title = doc.title;
+    button.append(make("span", "", doc.title), make("time", "", doc.date.slice(0, 4)));
+    button.addEventListener("click", () => {
+      if (selected && !doc.labels.includes(selected)) select(selected);
+      $(`incident-${i}`).scrollIntoView({ block: "start" });
+    });
+    item.append(button);
+    return item;
+  }));
+  $("causes").replaceChildren(...hypotheses.map(h => {
     const button = make("button", "cause");
     button.dataset.cause = h.cause;
-    button.append(make("span", "", h.name), make("span", "", `${h.evidence.length} of ${total}`));
+    button.append(make("span", "", h.name), make("span", "", `${h.evidence.length} of ${hits.length}`));
     button.addEventListener("click", () => select(h.cause));
-    const checks = make("ul", "checks");
-    checks.append(...h.checks.map(c => make("li", "", c)));
-    return [button, checks];
+    return button;
   }));
 }
 
-$("more-causes").addEventListener("click", () => {
-  $("causes").classList.add("open");
-  document.querySelectorAll(".cause")[1]?.focus();
-});
+const svg = (tag, attributes) => {
+  const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+  return node;
+};
+
+// your description to each incident, then each incident to its causes
+function drawThreads() {
+  if (!hits.length) return $("threads").replaceChildren();
+  const board = $("board").getBoundingClientRect();
+  const edge = (node, side) => {
+    const box = node.getBoundingClientRect();
+    return [box[side] - board.left, box.top + box.height / 2 - board.top];
+  };
+  const lines = [], pins = [];
+  const thread = ([x1, y1], [x2, y2], lit, other) => lines.push(svg("path", {
+    d: `M${x1} ${y1}Q${(x1 + x2) / 2} ${(y1 + y2) / 2 + 12} ${x2} ${y2}`,
+    class: `${lit ? "lit" : ""} ${other ? "other" : ""}` }));
+  const pin = ([cx, cy], lit) => pins.push(svg("circle", { cx, cy, r: 4, class: lit ? "lit" : "" }));
+
+  const note = edge($("form"), "right");
+  const beside = note[0] < edge($("slips"), "left")[0];
+  const causes = Object.fromEntries([...document.querySelectorAll(".cause")].map(node =>
+    [node.dataset.cause, { at: edge(node, "left"), lit: node.classList.contains("lit") }]));
+  document.querySelectorAll("#slips button").forEach((node, i) => {
+    const lit = node.classList.contains("lit"), left = edge(node, "left"), right = edge(node, "right");
+    if (beside) { thread(note, left, lit); pin(left, lit); }
+    hits[i].document.labels.forEach((label, n) => thread(right, causes[label].at, causes[label].lit, n > 0));
+    pin(right, lit);
+  });
+  if (beside) pin(note, true);
+  for (const { at, lit } of Object.values(causes)) pin(at, lit);
+  // lit threads go on top
+  lines.sort((a, b) => a.classList.contains("lit") - b.classList.contains("lit"));
+  $("threads").replaceChildren(...lines, ...pins);
+}
+new ResizeObserver(drawThreads).observe($("board"));
 
 function ranks(hit) {
   const parts = [];
@@ -193,24 +311,23 @@ function marked(text, words) {
     i % 2 && words.includes(part.toLowerCase()) ? make("mark", "", part) : part);
 }
 
-function showIncidents(hits, shared) {
+function showIncidents(shared) {
   anyMarks = shared.some(words => words.length);
-  $("legend").hidden = !anyMarks;
   $("incidents").replaceChildren(...hits.map((hit, i) => {
-    const { document: doc } = hit, item = make("li", "incident"), body = make("div");
+    const { document: doc } = hit, item = make("li", "incident");
     item.id = `incident-${i}`;
     item.dataset.causes = doc.labels.join(" ");
     const link = make("a", "", doc.title);
     if (/^https?:\/\//.test(doc.url)) { link.href = doc.url; link.target = "_blank"; link.rel = "noopener"; }
-    const causes = make("div", "meta", doc.labels.map(l => names[l] || l).join(", "));
+    const causes = make("div", "meta",
+      [doc.date, doc.labels.map(l => names[l] || l).join(", ")].filter(Boolean).join(" · "));
     causes.title = ranks(hit);
     const passage = make("p", "short"), more = make("button", "link meta", "Show more");
     passage.append(...marked(hit.passage, shared[i]));
     more.addEventListener("click", () => {
       more.textContent = passage.classList.toggle("short") ? "Show more" : "Show less";
     });
-    body.append(link, causes, passage, more);
-    item.append(make("time", "", doc.date || "no date"), body);
+    item.append(link, causes, passage, more);
     return item;
   }));
 }
@@ -234,21 +351,21 @@ $("form").addEventListener("submit", async event => {
     const link = "#" + new URLSearchParams({ q: asked });
     if (location.hash !== link) history.pushState(null, "", link);
     const data = await (await post("/api/search", asked)).json();
-    names = Object.fromEntries(data.hypotheses.map(h => [h.cause, h.name]));
+    ({ hits, hypotheses } = data);
+    names = Object.fromEntries(hypotheses.map(h => [h.cause, h.name]));
     $("answer").replaceChildren();
     $("ask").disabled = false;
-    showCauses(data.hypotheses, data.hits.length);
-    showIncidents(data.hits, data.shared_words);
+    showBoard();
+    showIncidents(data.shared_words);
     selected = null;
-    $("causes").classList.toggle("open", data.hypotheses.length < 2);
-    $("count").textContent = "";
-    $("all").hidden = true;
-    for (const [i, node] of document.querySelectorAll(".checks").entries()) node.hidden = i > 0;
-    $("results").hidden = !data.hits.length;
+    if (hits.length) select(null);
+    $("threads").classList.remove("new");
+    $("threads").getBoundingClientRect(); // restarts the fade
+    $("threads").classList.add("new");
     for (const node of document.querySelectorAll(".incident p"))
       node.nextSibling.hidden = node.scrollHeight <= node.clientHeight;
     const total = Object.values(data.timings_ms).reduce((a, b) => a + b, 0);
-    status(data.hits.length ? `${data.hits.length} incidents in ${Math.round(total)} ms`
+    status(hits.length ? `${hits.length} incidents in ${Math.round(total)} ms`
                             : "No similar incidents.");
   } catch (error) { status(error.message, true); }
   $("go").disabled = false;
@@ -291,14 +408,32 @@ $("ask").addEventListener("click", async () => {
 
 $("all").addEventListener("click", () => select(selected));
 
-for (const button of document.querySelectorAll(".example"))
+for (const [name, text] of Object.entries(EXAMPLES)) {
+  const item = make("li"), button = make("button", "example");
+  button.type = "button";
+  button.append(make("strong", "", name), text);
   button.addEventListener("click", () => {
-    $("symptoms").value = EXAMPLES[button.textContent];
+    $("symptoms").value = text;
     $("form").requestSubmit();
   });
+  item.append(button);
+  $("examples").append(item);
+}
+function reset() {
+  hits = hypotheses = [];
+  $("symptoms").value = "";
+  status("");
+  showBoard();
+  drawThreads();
+}
+$("again").addEventListener("click", () => {
+  history.pushState(null, "", location.pathname);
+  reset();
+  $("symptoms").focus();
+});
 function fromLink() {
   const q = new URLSearchParams(location.hash.slice(1)).get("q");
-  if (!q) return;
+  if (!q) return reset();
   $("symptoms").value = q;
   $("form").requestSubmit();
 }
