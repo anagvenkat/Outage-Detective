@@ -55,10 +55,25 @@ def test_reranker_reorders_only_the_candidates(corpus, embedder):
     assert top_two.hits[2].rerank_score is None
 
 
-def test_cross_encoder_scores_come_back_in_input_order():
-    class LengthModel:
-        def run(self, pairs):
-            return np.array([[len(p)] for _, p in pairs], dtype=np.float32), None
+class LengthModel:
+    def __init__(self):
+        self.pairs = 0
 
+    def run(self, pairs):
+        self.pairs += len(pairs)
+        return np.array([[len(p)] for _, p in pairs], dtype=np.float32), None
+
+
+def test_cross_encoder_scores_come_back_in_input_order():
     scores = CrossEncoderReranker("ce", LengthModel()).score("q", ["ccc", "a", "bb"])
     assert scores.tolist() == [3, 1, 2]
+
+
+def test_cross_encoder_scores_a_pair_once():
+    model = LengthModel()
+    reranker = CrossEncoderReranker("ce", model)
+    reranker.score("q", ["a", "bb"])
+    reranker.score("q", ["bb", "ccc"])
+    assert model.pairs == 3
+    reranker.score("other", ["a"])
+    assert model.pairs == 4

@@ -10,6 +10,7 @@ from .onnx_models import Floats, OnnxModel, hugging_face
 
 BATCH = 32
 CACHED_PASSAGES = 2000
+CACHED_PAIRS = 50_000
 
 
 class Reranker(Protocol):
@@ -49,15 +50,20 @@ class CrossEncoderReranker:
     def __init__(self, name: str, model: OnnxModel) -> None:
         self.name = name
         self._model = model
+        self._cache: dict[tuple[str, str], float] = {}
 
     def score(self, query: str, passages: list[str]) -> Floats:
-        order = sorted(range(len(passages)), key=lambda i: len(passages[i]))
-        scores = np.zeros(len(passages), dtype=np.float32)
-        for start in range(0, len(order), BATCH):
-            rows = order[start : start + BATCH]
-            logits, _ = self._model.run([(query, passages[i]) for i in rows])
-            scores[rows] = logits.reshape(len(rows), -1)[:, 0]
-        return scores
+        # The page searches once and may then ask for an explanation of the same query.
+        if len(self._cache) > CACHED_PAIRS:
+            self._cache.clear()
+        missing = [p for p in dict.fromkeys(passages) if (query, p) not in self._cache]
+        missing.sort(key=len)
+        for start in range(0, len(missing), BATCH):
+            batch = missing[start : start + BATCH]
+            logits, _ = self._model.run([(query, p) for p in batch])
+            for passage, logit in zip(batch, logits.reshape(len(batch), -1)[:, 0], strict=True):
+                self._cache[query, passage] = float(logit)
+        return np.array([self._cache[query, p] for p in passages], dtype=np.float32)
 
 
 MS_MARCO_MINILM = hugging_face(
