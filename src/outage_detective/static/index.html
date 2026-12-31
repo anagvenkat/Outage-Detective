@@ -202,6 +202,9 @@ $("form").addEventListener("submit", async event => {
   status("Searching…");
   try {
     asked = $("symptoms").value;
+    // after the # so the text stays out of server logs
+    const link = "#" + new URLSearchParams({ q: asked });
+    if (location.hash !== link) history.pushState(null, "", link);
     const data = await (await post("/api/search", asked)).json();
     names = Object.fromEntries(data.hypotheses.map(h => [h.cause, h.name]));
     $("answer").replaceChildren();
@@ -256,6 +259,14 @@ for (const button of document.querySelectorAll(".examples button"))
     $("symptoms").value = EXAMPLES[button.textContent];
     $("form").requestSubmit();
   });
+function fromLink() {
+  const q = new URLSearchParams(location.hash.slice(1)).get("q");
+  if (!q) return;
+  $("symptoms").value = q;
+  $("form").requestSubmit();
+}
+addEventListener("popstate", fromLink);
+fromLink();
 fetch("/health").then(r => r.json()).then(h => { $("explain").hidden = !h.explanations; });
 </script>
 </body>
