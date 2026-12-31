@@ -49,6 +49,10 @@ class Searcher:
         ]
         self._bm25 = Bm25Index(self._texts)
 
+    @property
+    def size(self) -> int:
+        return len(self._corpus.documents)
+
     def _per_document(self, passage_scores: Floats) -> Floats:
         """Max over each document's passages."""
         best = np.full(len(self._corpus.documents), -np.inf, dtype=np.float32)

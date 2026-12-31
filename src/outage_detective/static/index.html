@@ -17,7 +17,8 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
 main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
-h1 { font-size: 20px; font-weight: 600; margin: 0 0 16px; }
+h1 { font-size: 20px; font-weight: 600; margin: 0; }
+#intro { margin-bottom: 20px; color: var(--muted); }
 h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
 p { margin: 0; }
 label { display: block; margin-bottom: 4px; }
@@ -66,6 +67,7 @@ button:disabled { opacity: .5; cursor: default; }
 <body>
 <main>
   <h1>Outage Detective</h1>
+  <p id="intro">Search public postmortems by symptom</p>
   <form id="form">
     <label for="symptoms">What are you seeing?</label>
     <textarea id="symptoms" maxlength="2000" required></textarea>
@@ -250,7 +252,10 @@ function fromLink() {
 }
 addEventListener("popstate", fromLink);
 fromLink();
-fetch("/health").then(r => r.json()).then(h => { $("explain").hidden = !h.explanations; });
+fetch("/health").then(r => r.json()).then(h => {
+  $("intro").textContent = `Search ${h.incidents} public postmortems by symptom`;
+  $("explain").hidden = !h.explanations;
+});
 </script>
 </body>
 </html>
