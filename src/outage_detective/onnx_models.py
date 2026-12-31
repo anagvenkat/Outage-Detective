@@ -25,8 +25,10 @@ class ModelFiles:
         folder = cache_dir / "models" / self.name
         if self.archive:
             url, sha256 = self.archive
-            archive = fetch(url, folder.with_suffix(".tar.gz"), sha256)
-            extract(archive, folder)
+            if not folder.exists():
+                archive = fetch(url, folder.with_suffix(".tar.gz"), sha256)
+                extract(archive, folder)
+                archive.unlink()
             return folder / "onnx" / "model.onnx", folder / "onnx" / "tokenizer.json"
         if not self.model or not self.tokenizer:
             raise ValueError(f"{self.name} has no files")
