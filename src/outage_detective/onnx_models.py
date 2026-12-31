@@ -40,6 +40,15 @@ class ModelFiles:
         )
 
 
+def hugging_face(repo: str, commit: str, model_sha256: str, tokenizer_sha256: str) -> ModelFiles:
+    base = f"https://huggingface.co/{repo}/resolve/{commit}"
+    return ModelFiles(
+        repo.split("/")[1],
+        model=(f"{base}/onnx/model.onnx", model_sha256),
+        tokenizer=(f"{base}/tokenizer.json", tokenizer_sha256),
+    )
+
+
 class OnnxModel:
     """A transformer that maps tokenized text to its first output tensor."""
 

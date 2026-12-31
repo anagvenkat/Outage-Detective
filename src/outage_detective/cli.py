@@ -72,8 +72,8 @@ def check_data() -> None:
 def evaluate(
     split: Split = "dev",
     benchmark: bool = False,
-    embedders: str = "minilm-l6",
-    rerankers: str = "maxsim",
+    embedders: str = "minilm-l6,bge-small",
+    rerankers: str = "maxsim,cross-encoder",
     output: Annotated[Path | None, typer.Option(help="Also write the tables here.")] = None,
 ) -> None:
     """Compare lexical, dense, hybrid and re-ranked search. Tune on dev, report on test."""

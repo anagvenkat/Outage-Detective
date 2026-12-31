@@ -5,7 +5,7 @@ from typing import Literal, Protocol
 
 import numpy as np
 
-from .onnx_models import Floats, ModelFiles, OnnxModel
+from .onnx_models import Floats, ModelFiles, OnnxModel, hugging_face
 
 BATCH = 32
 
@@ -72,8 +72,18 @@ MINILM = ModelFiles(
     ),
 )
 
+BGE_SMALL = hugging_face(
+    "Xenova/bge-small-en-v1.5",
+    "ea104dacec62c0de699686887e3f920caeb4f3e3",
+    "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",
+    "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+)
+
 
 def load_embedder(name: str, cache_dir: Path) -> OnnxEmbedder:
     if name == "minilm-l6":
         return OnnxEmbedder(name, OnnxModel(MINILM, cache_dir, 256), "mean")
-    raise ValueError(f"Unknown embedder {name!r}. Choose from: minilm-l6")
+    if name == "bge-small":
+        prefix = "Represent this sentence for searching relevant passages: "
+        return OnnxEmbedder(name, OnnxModel(BGE_SMALL, cache_dir, 512), "cls", prefix)
+    raise ValueError(f"Unknown embedder {name!r}. Choose from: minilm-l6, bge-small")

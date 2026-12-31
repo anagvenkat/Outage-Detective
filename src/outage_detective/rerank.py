@@ -6,7 +6,7 @@ from typing import Protocol
 import numpy as np
 
 from .embeddings import OnnxEmbedder
-from .onnx_models import Floats, OnnxModel
+from .onnx_models import Floats, OnnxModel, hugging_face
 
 BATCH = 32
 CACHED_PASSAGES = 2000
@@ -60,9 +60,19 @@ class CrossEncoderReranker:
         return scores
 
 
+MS_MARCO_MINILM = hugging_face(
+    "Xenova/ms-marco-MiniLM-L-6-v2",
+    "a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+    "c623d0bcb99f4622beb413eaef00cfbe5db20df9f1dd982da4b4f26022881870",
+    "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+)
+
+
 def load_reranker(name: str, embedder: OnnxEmbedder, cache_dir: Path) -> Reranker | None:
     if name == "none":
         return None
     if name == "maxsim":
         return MaxSimReranker(embedder)
-    raise ValueError(f"Unknown reranker {name!r}. Choose from: none, maxsim")
+    if name == "cross-encoder":
+        return CrossEncoderReranker(name, OnnxModel(MS_MARCO_MINILM, cache_dir, 512))
+    raise ValueError(f"Unknown reranker {name!r}. Choose from: none, maxsim, cross-encoder")
