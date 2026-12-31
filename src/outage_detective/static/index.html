@@ -22,15 +22,19 @@ h1 { font-size: 20px; font-weight: 600; margin: 0; }
 h2 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
 p { margin: 0; }
 label { display: block; margin-bottom: 4px; }
-textarea { width: 100%; min-height: 80px; resize: vertical; padding: 8px; color: inherit;
-  background: var(--bg); border: 1px solid var(--muted); border-radius: 3px; font: inherit; }
+textarea { width: 100%; min-height: 80px; resize: vertical; padding: 8px 12px; color: inherit;
+  background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; font: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
 .link { background: none; border: 0; padding: 0; color: var(--link); text-align: left; }
+.incident .link { min-height: 24px; }
 .link:hover { text-decoration: underline; }
 .row, .examples { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
-.row { margin-top: 8px; }
-#go, #ask { background: var(--cite); border: 1px solid var(--muted); border-radius: 3px; padding: 4px 12px; }
+.row { margin-top: 12px; }
+#go, #ask { min-height: 36px; padding: 0 16px; border: 1px solid var(--muted); border-radius: 6px;
+  background: var(--cite); }
+#go { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 500; }
+#go:hover:enabled { opacity: .88; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
 #status { min-height: 24px; margin-top: 8px; color: var(--muted); }
 #status.bad { color: var(--text); font-weight: 600; }
@@ -43,16 +47,16 @@ button:disabled { opacity: .5; cursor: default; }
   margin-left: 2px; font-size: 12px; }
 .head { display: flex; gap: 12px; align-items: baseline; }
 .head h2 { margin-right: auto; }
-.cause { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 6px 0;
+.cause { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 0;
   background: none; border: 0; border-top: 1px solid var(--line); text-align: left; }
 .cause span:last-child { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cause:hover span:first-child { color: var(--link); }
 .cause[aria-pressed=true] span:first-child { color: var(--link); font-weight: 600; }
-.checks { margin: 0 0 12px; padding-left: 18px; font-size: 14px; }
+.checks { margin: 0 0 12px; padding-left: 20px; font-size: 14px; }
 .note { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
 #incidents { list-style: none; margin: 0; padding: 0; }
 .incident { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 16px;
-  border-top: 1px solid var(--line); padding: 10px 0 12px; }
+  border-top: 1px solid var(--line); padding: 12px 0; }
 .incident[hidden] { display: none; }
 .incident time { color: var(--muted); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .incident a { color: var(--link); text-decoration: none; }
@@ -67,7 +71,9 @@ button:disabled { opacity: .5; cursor: default; }
   #results { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .incident { grid-template-columns: minmax(0, 1fr); }
   .examples { flex-direction: column; align-items: flex-start; gap: 0; width: 100%; }
-  .example, #more-causes { min-height: 40px; }
+  .example, #more-causes, #go { min-height: 44px; }
+  .cause { padding: 12px 0; }
+  .incident .link { min-height: 32px; }
   /* the first cause and its checks stay, so the incidents aren't a screen away */
   #causes:not(.open) > :nth-child(n + 3), #causes:not(.open) ~ .note { display: none; }
   #causes:not(.open) + #more-causes { display: block; width: 100%; border-top: 1px solid var(--line); }
