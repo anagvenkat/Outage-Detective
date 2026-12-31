@@ -9,7 +9,7 @@ from .corpus import SOURCES, scifact
 from .corpus.postmortems import read_annotations
 from .diagnose import diagnose
 from .evals import runner
-from .evals.dataset import Split, leaks, load_queries
+from .evals.dataset import Query, Split, leaks, load_queries
 from .factory import build_index, open_searcher
 from .index.store import IndexNotBuilt
 from .retrieval import Mode
@@ -81,6 +81,30 @@ def check_data() -> None:
     raise typer.Exit(bool(problems))
 
 
+def _dev_or_test(settings: Settings, split: Split) -> list[Query]:
+    annotations = read_annotations(settings.data_dir / "annotations.psv")
+    return runner.pick(load_queries(annotations), split)
+
+
+def _systems(corpus: str, embedders: list[str], rerankers: list[str]) -> list[runner.System]:
+    systems: list[runner.System] = []
+    for embedder in embedders:
+        settings = _settings(corpus=corpus, embedder=embedder, reranker="none")
+        build_index(settings)
+        searcher, _ = open_searcher(settings)
+        if not systems:
+            systems.append(runner.System("BM25", searcher, "lexical"))
+        systems.append(runner.System(f"dense {embedder}", searcher, "dense"))
+        systems.append(runner.System(f"hybrid {embedder}", searcher, "hybrid"))
+        for reranker in rerankers:
+            searcher, _ = open_searcher(
+                _settings(corpus=corpus, embedder=embedder, reranker=reranker)
+            )
+            name = f"hybrid {embedder} + {reranker}"
+            systems.append(runner.System(name, searcher, "hybrid", rerank=True))
+    return systems
+
+
 @app.command("eval")
 def evaluate(
     split: Split = "dev",
@@ -90,55 +114,26 @@ def evaluate(
     output: Annotated[Path | None, typer.Option(help="Also write the tables here.")] = None,
 ) -> None:
     """Compare lexical, dense, hybrid and re-ranked search. Tune on dev, report on test."""
-    systems: list[runner.System] = []
-    corpus_name = "scifact" if benchmark else "postmortems"
-    settings = _settings(corpus=corpus_name)
-    for embedder in embedders.split(","):
-        for reranker in ("none", *filter(None, rerankers.split(","))):
-            own = _settings(corpus=corpus_name, embedder=embedder, reranker=reranker)
-            build_index(own)
-            searcher, _ = open_searcher(own)
-            if reranker == "none":
-                if not systems:
-                    systems.append(runner.System("BM25", searcher, "lexical"))
-                systems.append(runner.System(f"dense {embedder}", searcher, "dense"))
-                systems.append(runner.System(f"hybrid {embedder}", searcher, "hybrid"))
-            else:
-                name = f"hybrid {embedder} + {reranker}"
-                systems.append(runner.System(name, searcher, "hybrid", rerank=True))
-    baseline = f"hybrid {embedders.split(',')[0]}"
-    sections: list[tuple[str, list[runner.Run]]] = []
+    corpus = "scifact" if benchmark else "postmortems"
+    settings = _settings(corpus=corpus)
+    names = embedders.split(",")
+    systems = _systems(corpus, names, [r for r in rerankers.split(",") if r])
+    tables: dict[str, list[runner.Run]] = {}
     if benchmark:
         claims = scifact.load_queries(settings)
-        sections.append(
-            (f"SciFact, {len(claims)} claims", [runner.run_scifact(s, claims) for s in systems])
-        )
+        tables[f"SciFact, {len(claims)} claims"] = [runner.run_scifact(s, claims) for s in systems]
     else:
-        documents = SOURCES["postmortems"](settings)
-        queries = runner.pick(
-            load_queries(read_annotations(settings.data_dir / "annotations.psv")), split
-        )
+        documents = SOURCES[corpus](settings)
+        queries = _dev_or_test(settings, split)
         size = f"{split} split, {len(queries)} queries"
-        sections.append(
-            (
-                f"Find the incident, {size}",
-                [runner.run_recall(s, queries, documents) for s in systems],
-            )
-        )
-        sections.append(
-            (
-                f"Same cause with the incident hidden, {size}",
-                [
-                    runner.cause_baseline(queries, documents),
-                    *(runner.run_cause(s, queries, documents) for s in systems),
-                ],
-            )
-        )
-    report = "\n\n".join(
-        f"## {title}\n\n{runner.table(runs)}\n\n"
-        f"{runner.difference_table(runner.compare(runs, baseline), baseline)}"
-        for title, runs in sections
-    )
+        tables[f"Find the incident, {size}"] = [
+            runner.run_recall(s, queries, documents) for s in systems
+        ]
+        tables[f"Same cause with the incident hidden, {size}"] = [
+            runner.cause_baseline(queries, documents),
+            *(runner.run_cause(s, queries, documents) for s in systems),
+        ]
+    report = runner.report(tables, baseline=f"hybrid {names[0]}")
     typer.echo(report)
     if output:
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -152,9 +147,7 @@ def misses(split: Split = "dev", reranker: RerankerName | None = None) -> None:
     build_index(settings)
     searcher, corpus = open_searcher(settings)
     titles = {d.id: d.title for d in corpus.documents}
-    queries = runner.pick(
-        load_queries(read_annotations(settings.data_dir / "annotations.psv")), split
-    )
+    queries = _dev_or_test(settings, split)
     found = runner.find_misses(runner.System("hybrid", searcher, "hybrid", rerank=True), queries)
     for miss in found:
         typer.echo(
@@ -176,9 +169,7 @@ def gate() -> None:
     build_index(settings)
     searcher, corpus = open_searcher(settings)
     system = runner.System("hybrid", searcher, "hybrid")
-    queries = runner.pick(
-        load_queries(read_annotations(settings.data_dir / "annotations.psv")), "dev"
-    )
+    queries = _dev_or_test(settings, "dev")
     scores = {
         **runner.run_recall(system, queries, corpus.documents).summary(),
         **runner.run_cause(system, queries, corpus.documents).summary(),

@@ -157,5 +157,12 @@ def difference_table(differences: dict[str, dict[str, Interval]], baseline: str)
     return "\n".join(lines)
 
 
+def report(tables: dict[str, list[Run]], baseline: str) -> str:
+    return "\n\n".join(
+        f"## {title}\n\n{table(runs)}\n\n{difference_table(compare(runs, baseline), baseline)}"
+        for title, runs in tables.items()
+    )
+
+
 def pick(queries: Sequence[Query], split: Split) -> list[Query]:
     return [q for q in queries if q.split == split]
