@@ -1,0 +1,38 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --frozen
+      - run: uv run ruff format --check
+      - run: uv run ruff check
+      - run: uv run mypy
+      - run: uv run pytest -q
+  retrieval:
+    # Runs the real models, and fails if search quality drops below the recorded floor.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/cache@v6
+        with:
+          path: .cache
+          key: models-${{ hashFiles('src/outage_detective/embeddings.py', 'src/outage_detective/corpus/postmortems.py') }}
+      - run: uv sync --frozen
+      - run: uv run outage check-data
+      - run: uv run outage gate
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t outage-detective .
