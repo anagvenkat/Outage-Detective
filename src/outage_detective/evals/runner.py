@@ -115,6 +115,25 @@ def compare(runs: Sequence[Run], baseline: str) -> dict[str, dict[str, Interval]
     }
 
 
+@dataclass(frozen=True)
+class Miss:
+    query: Query
+    # None when the incident isn't in the top 10
+    rank: int | None
+    winner: Document
+
+
+def find_misses(system: System, queries: Sequence[Query]) -> list[Miss]:
+    """Queries where another event outranks the one they were written from."""
+    misses = []
+    for query in queries:
+        hits = system.searcher.search(query.text, 10, system.mode, system.rerank).hits
+        ranks = [i for i, h in enumerate(hits, start=1) if h.document.group == query.group]
+        if hits and ranks[:1] != [1]:
+            misses.append(Miss(query, ranks[0] if ranks else None, hits[0].document))
+    return misses
+
+
 def table(runs: Sequence[Run]) -> str:
     metrics = list(runs[0].scores)
     timed = all(run.latency_ms for run in runs)

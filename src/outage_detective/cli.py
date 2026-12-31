@@ -132,6 +132,26 @@ def evaluate(
         output.write_text(report + "\n", encoding="utf-8")
 
 
+@app.command()
+def misses(split: Split = "dev", reranker: RerankerName | None = None) -> None:
+    """List the queries whose own incident isn't ranked first, and what beat it."""
+    settings = _settings(corpus="postmortems", reranker=reranker)
+    build_index(settings)
+    searcher, corpus = open_searcher(settings)
+    titles = {d.id: d.title for d in corpus.documents}
+    queries = runner.pick(
+        load_queries(read_annotations(settings.data_dir / "annotations.psv")), split
+    )
+    found = runner.find_misses(runner.System("hybrid", searcher, "hybrid", rerank=True), queries)
+    for miss in found:
+        typer.echo(
+            f"{miss.query.text}\n"
+            f"  wanted: {titles[miss.query.id]} (rank {miss.rank or 'below 10'})\n"
+            f"  got:    {miss.winner.title} [{', '.join(miss.winner.labels)}]\n"
+        )
+    typer.echo(f"{len(found)} of {len(queries)} {split} queries missed")
+
+
 # a bit under the current dev scores (0.902 and 0.271)
 FLOORS = {"mrr@10": 0.87, "ndcg@10": 0.25}
 

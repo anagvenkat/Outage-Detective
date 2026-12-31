@@ -38,3 +38,11 @@ def test_compare_is_paired_and_skips_the_baseline():
     assert result["b"]["m"].mean == 0.5
     assert "+0.500" in runner.difference_table(result, "a")
     assert "| b | 1.000" in runner.table(runs)
+
+
+def test_misses_report_the_rank_and_what_won(system):
+    wrong = Query("dns", "database writes fail, disk full", "config", "dns", "test")
+    [miss] = runner.find_misses(system, [QUERY, wrong])
+    assert miss.query is wrong
+    assert miss.rank > 1
+    assert miss.winner.group == "disk"
